@@ -27,7 +27,7 @@ function findChrome() {
   await page.goto('http://localhost:8321/', { waitUntil: 'networkidle' });
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: 'networkidle' });
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(2100);
   const out = path.join(__dirname, '..', 'screenshots');
   fs.mkdirSync(out, { recursive: true });
   const shot = async name => { await page.screenshot({ path: path.join(out, name + '.png') }); console.log('shot', name); };

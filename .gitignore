@@ -5,3 +5,4 @@ android/.gradle/
 *.apk
 *.aab
 .DS_Store
+.toolchain/

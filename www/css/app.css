@@ -5,7 +5,15 @@
 @font-face{font-family:'PlexArabic';src:url('../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2') format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:'PlexArabic';src:url('../fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
 
+/*
+ * Design tokens — الشكل النهائي (إسلامي قديم/مخطوطات) لسه بيُتفق عليه مع بلال.
+ * الألوان والخطوط والخلفية كلها من هنا، تبديلها من مكان واحد.
+ * --app-bg-image: صورة نقوش إسلامية كإطار خلفية (تُضبط بعد اختيار بلال).
+ */
 :root{
+  --app-bg-image:none;
+  --font-dhikr:'Amiri',serif;
+  --font-ui:'PlexArabic',system-ui,sans-serif;
   --bg:#f6f1e7; --surface:#fffdf8; --surface-2:#efe7d8;
   --text:#22302a; --muted:#7a7f74; --line:#e5dcc9;
   --green:#0e3b2e; --green-2:#155843; --gold:#b3862c; --gold-soft:#e9d9ae;
@@ -23,8 +31,9 @@ html[data-theme="dark"]{
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{
-  font-family:'PlexArabic',system-ui,sans-serif;background:var(--bg);color:var(--text);
+  font-family:var(--font-ui);background:var(--bg);color:var(--text);
   min-height:100dvh;
+  background-image:var(--app-bg-image);background-size:cover;background-position:center;background-attachment:fixed;
 }
 .hidden{display:none!important}
 .muted{color:var(--muted)} .small{font-size:13px} .center{text-align:center}
@@ -42,7 +51,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   box-shadow:var(--shadow);
 }
 .hero-top{display:flex;justify-content:space-between;align-items:flex-start}
-.app-title{font-family:'Amiri',serif;font-size:40px;font-weight:700;margin:0;line-height:1.2;color:#faf4e2}
+.app-title{font-family:var(--font-dhikr);font-size:40px;font-weight:700;margin:0;line-height:1.2;color:#faf4e2}
 .hero-sub{margin:4px 0 0;color:#cfd8c6;font-size:14px}
 .icon-btn{
   width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;
@@ -58,7 +67,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .wird-card:active{transform:scale(.99)}
 .wird-text{display:flex;flex-direction:column;gap:2px}
 .wird-label{font-size:13px;color:var(--gold-soft);font-weight:600;letter-spacing:.2px}
-.wird-title{font-family:'Amiri',serif;font-size:30px;font-weight:700;color:#fffaf0;line-height:1.35}
+.wird-title{font-family:var(--font-dhikr);font-size:30px;font-weight:700;color:#fffaf0;line-height:1.35}
 .wird-meta{font-size:13.5px;color:#d8dfca}
 .wird-ring{position:relative;width:84px;height:84px;flex:none}
 .wird-ring svg{width:84px;height:84px;transform:rotate(-90deg)}
@@ -119,7 +128,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 }
 .dhikr-card:active{transform:scale(.995)}
 .dhikr-text{
-  font-family:'Amiri',serif;font-size:var(--dhikr-size);line-height:1.95;
+  font-family:var(--font-dhikr);font-size:var(--dhikr-size);line-height:1.95;
   text-align:center;margin:0;color:var(--text);
 }
 .dhikr-source{
@@ -147,7 +156,7 @@ html[data-theme="dark"] .counter-pill{background:var(--green-2)}
   background:var(--surface-2);color:var(--accent);margin-bottom:20px;
 }
 .done-mark svg{width:46px;height:46px}
-.done-box h3{font-family:'Amiri',serif;font-size:32px;margin:0 0 6px}
+.done-box h3{font-family:var(--font-dhikr);font-size:32px;margin:0 0 6px}
 .done-actions{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap;justify-content:center}
 .btn{
   padding:13px 24px;border-radius:99px;font-size:15.5px;font-weight:600;
@@ -166,7 +175,7 @@ html[data-theme="dark"] .counter-pill{background:var(--green-2)}
 .switch.on{background:var(--accent)}
 .switch.on span{transform:translateX(-24px)}
 input[type="range"]{width:100%;accent-color:var(--accent);height:32px}
-.font-preview{font-family:'Amiri',serif;text-align:center;margin:0;color:var(--text)}
+.font-preview{font-family:var(--font-dhikr);text-align:center;margin:0;color:var(--text)}
 input[type="text"],input[type="time"],input[type="number"],select,textarea{
   font-family:inherit;font-size:16px;color:var(--text);background:var(--bg);
   border:1px solid var(--line);border-radius:14px;padding:12px 14px;width:100%;
@@ -199,9 +208,9 @@ textarea{resize:vertical;min-height:96px;line-height:1.9}
   border-radius:20px;padding:16px 18px;margin-bottom:10px;
 }
 .result-set{font-size:12.5px;color:var(--gold);font-weight:700}
-.result-text{font-family:'Amiri',serif;font-size:20px;line-height:1.9;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.result-text{font-family:var(--font-dhikr);font-size:20px;line-height:1.9;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .empty{text-align:center;color:var(--muted);padding:44px 24px;line-height:2}
-.empty .big{font-family:'Amiri',serif;font-size:24px;color:var(--text);display:block;margin-bottom:4px}
+.empty .big{font-family:var(--font-dhikr);font-size:24px;color:var(--text);display:block;margin-bottom:4px}
 .fav-btn.active{color:var(--gold)}
 .form-card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px}
 .form-card label{font-size:13.5px;font-weight:600;color:var(--muted)}
@@ -209,7 +218,7 @@ textarea{resize:vertical;min-height:96px;line-height:1.9}
 .custom-item{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:10px}
 .custom-item .grow{flex:1;min-width:0}
 .custom-title{font-weight:600}
-.custom-text{font-family:'Amiri',serif;font-size:18px;line-height:1.8;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.custom-text{font-family:var(--font-dhikr);font-size:18px;line-height:1.8;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);flex:none}
 .mini-btn svg{width:19px;height:19px}
 .mini-btn.danger{color:#b3402e}
@@ -228,7 +237,7 @@ textarea{resize:vertical;min-height:96px;line-height:1.9}
   box-shadow:0 24px 50px rgba(14,59,46,.35);border:1px solid rgba(233,217,174,.4);
 }
 .tasbih-circle:active{transform:scale(.985)}
-.tasbih-name{font-family:'Amiri',serif;font-size:30px;font-weight:700;color:#fffaf0;padding:0 24px;text-align:center;line-height:1.5}
+.tasbih-name{font-family:var(--font-dhikr);font-size:30px;font-weight:700;color:#fffaf0;padding:0 24px;text-align:center;line-height:1.5}
 .tasbih-count{font-size:76px;font-weight:700;line-height:1.15}
 .tasbih-sub{font-size:14px;color:#cfd8c6}
 .tasbih-targets{display:flex;gap:8px;margin-top:28px}
@@ -248,3 +257,95 @@ textarea{resize:vertical;min-height:96px;line-height:1.9}
 .reminder-row .grow{flex:1}
 .reminder-row input[type="time"]{width:128px;flex:none;text-align:center}
 .note-box{background:var(--surface-2);border-radius:16px;padding:14px 16px;font-size:13.5px;line-height:1.95;color:var(--muted);margin-top:14px}
+
+/* ============================================================
+   الثيم المختار من بلال: مخطوطة عثمانية (عاجي/ذهبي/زمردي)
+   والليلي نسخة غامقة من نفس الروح. خطوط: أميري للأذكار،
+   عارف رقعة للعناوين، نوتو نسخ للقوائم والأزرار.
+   ============================================================ */
+@font-face{font-family:'ArefRuqaa';src:url('../fonts/aref-ruqaa-arabic-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'ArefRuqaa';src:url('../fonts/aref-ruqaa-arabic-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'NotoNaskh';src:url('../fonts/noto-naskh-arabic-arabic-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'NotoNaskh';src:url('../fonts/noto-naskh-arabic-arabic-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'NotoNaskh';src:url('../fonts/noto-naskh-arabic-arabic-600-normal.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'NotoNaskh';src:url('../fonts/noto-naskh-arabic-arabic-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+
+:root{
+  --app-bg-image:url('../img/bg-light.webp');
+  --font-head:'ArefRuqaa',serif;
+  --font-ui:'NotoNaskh',serif;
+  --bg:#f3e9d2;
+  --surface:rgba(255,250,236,.90);
+  --surface-2:rgba(233,217,174,.55);
+  --text:#2c2a1e; --muted:#7d7257; --line:rgba(166,124,44,.45);
+  --green:#0b4a38; --green-2:#0e5c46; --gold:#a67c2c; --gold-soft:#e9d9ae;
+  --accent:#0e5c46; --on-accent:#f7efdb;
+  --shadow:0 8px 26px rgba(84,62,20,.18);
+}
+html[data-theme="dark"]{
+  --app-bg-image:url('../img/bg-dark.webp');
+  --bg:#07231c;
+  --surface:rgba(8,42,33,.86);
+  --surface-2:rgba(201,161,74,.16);
+  --text:#f0e6cb; --muted:#c2b28a; --line:rgba(201,161,74,.45);
+  --green:#06231b; --green-2:#0b4a38; --gold:#cfa14a; --gold-soft:#e9d9ae;
+  --accent:#146650; --on-accent:#f7efdb;
+  --shadow:0 8px 26px rgba(0,0,0,.45);
+}
+body{background-size:132% 100%;background-repeat:no-repeat}
+.view{padding-inline:30px}
+.hero{
+  background:linear-gradient(165deg, rgba(11,74,56,.94), rgba(7,52,40,.94));
+  border:1px solid rgba(207,161,74,.65);border-radius:26px;
+  margin-top:calc(64px + env(safe-area-inset-top));
+  padding:20px 20px 22px;
+  box-shadow:0 14px 34px rgba(60,44,10,.30), inset 0 0 0 4px rgba(233,217,174,.14);
+}
+.app-title{font-family:var(--font-head);font-size:44px;color:#f8efD6}
+.wird-title{font-family:var(--font-head);font-size:34px}
+.section-head h2,.page-head h2{font-family:var(--font-head);font-size:27px;font-weight:700;color:var(--green)}
+html[data-theme="dark"] .section-head h2,html[data-theme="dark"] .page-head h2{color:var(--gold-soft)}
+.page-head{padding-top:calc(72px + env(safe-area-inset-top))}
+.section{padding-inline:0}
+.chapter,.result,.custom-item,.setting-card,.form-card,.search-box input{
+  border:1px solid var(--line);backdrop-filter:blur(3px);
+  box-shadow:0 4px 16px rgba(84,62,20,.10), inset 0 0 0 3px rgba(233,217,174,.20);
+}
+.chapter-title{font-size:18px}
+.reader-top{padding-top:calc(70px + env(safe-area-inset-top));padding-inline:0}
+.reader-head-text h2{font-family:var(--font-head);font-size:28px;color:var(--green)}
+html[data-theme="dark"] .reader-head-text h2{color:var(--gold-soft)}
+.progress-track{margin-inline:0}
+#reader-body{padding-inline:0}
+.dhikr-card{
+  background:rgba(255,251,240,.93);
+  border:1px solid rgba(166,124,44,.55);
+  box-shadow:0 12px 32px rgba(84,62,20,.20), inset 0 0 0 5px rgba(233,217,174,.28);
+}
+html[data-theme="dark"] .dhikr-card{background:rgba(7,38,30,.90)}
+.counter-pill{border:1px solid rgba(207,161,74,.7);box-shadow:inset 0 0 0 3px rgba(233,217,174,.18),var(--shadow)}
+.bottom-nav{
+  background:rgba(255,250,236,.94);border:1px solid rgba(166,124,44,.55);
+  width:min(520px,calc(100% - 64px));bottom:calc(34px + env(safe-area-inset-bottom));
+}
+html[data-theme="dark"] .bottom-nav{background:rgba(8,42,33,.94)}
+.nav-item{font-size:13.5px}
+.foot{color:var(--muted)}
+.tasbih-wrap{padding-inline:0}
+.tasbih-circle{border:2px solid rgba(207,161,74,.75);box-shadow:0 22px 46px rgba(60,44,10,.38), inset 0 0 0 6px rgba(233,217,174,.16)}
+.tasbih-name{font-family:var(--font-head)}
+.done-box h3{font-family:var(--font-head);font-size:38px}
+.empty .big{font-family:var(--font-head);font-size:28px}
+.ornament-divider{display:block;width:min(300px,80%);margin:18px auto 4px;mix-blend-mode:multiply;opacity:.92}
+html[data-theme="dark"] .ornament-divider{mix-blend-mode:screen;opacity:.75}
+html[data-theme="dark"] .chapter-num{color:var(--gold-soft)}
+#splash{
+  position:fixed;inset:0;z-index:100;display:grid;place-items:center;
+  background-image:var(--app-bg-image);background-size:132% 100%;background-position:center;
+  background-color:var(--bg);transition:opacity .6s ease;
+}
+#splash.gone{opacity:0;pointer-events:none}
+.splash-inner{text-align:center;padding:30px 44px}
+.splash-title{font-family:var(--font-head);font-size:58px;font-weight:700;color:var(--green);line-height:1.5}
+html[data-theme="dark"] .splash-title{color:var(--gold-soft)}
+.splash-sub{font-size:17px;color:var(--muted)}

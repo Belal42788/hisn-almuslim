@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.3.0';
+  var VERSION = '0.3.1';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -113,7 +113,7 @@
   function renderHome() {
     var now = new Date();
     try {
-      $('hero-date').innerHTML = '<bdi>' + new Intl.DateTimeFormat('ar-EG-u-ca-islamic-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now) + '</bdi>  •  <bdi>' + new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(now) + '</bdi>';
+      $('hero-date').innerHTML = '<bdi>' + new Intl.DateTimeFormat('ar-EG-u-ca-islamic-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now) + '</bdi>  •  <bdi>' + new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' }).format(now) + '</bdi>';
     } catch (e) { $('hero-date').textContent = ''; }
 
     var wirdKey = L.wirdForHour(now.getHours());
@@ -142,7 +142,7 @@
         '<span class="chapter-num">' + (done ? ICONS.check.replace('viewBox', 'width="20" height="20" viewBox') : arNum(i + 1)) + '</span>' +
         '<span class="chapter-main"><span class="chapter-title">' + esc(set.title_ar) + '</span>' +
         '<span class="chapter-meta" style="display:block">' + arNum(set.items.length) + (set.items.length === 1 ? ' ذكر' : set.items.length === 2 ? ' ذكران' : set.items.length <= 10 ? ' أذكار' : ' ذكرًا') +
-        (done ? '  •  أتممته اليوم' : p > 0 ? '  •  ' + arNum(Math.round(p * 100)) + '%' : '') + '</span>' +
+        (done ? '  •  أتممته اليوم' : p > 0 ? '  •  ' + '<bdi>' + arNum(Math.round(p * 100)) + '%</bdi>' : '') + '</span>' +
         (p > 0 && !done ? '<span class="chapter-bar"><i style="width:' + Math.round(p * 100) + '%"></i></span>' : '') +
         '</span><span class="chapter-chev">' + ICONS.chev + '</span></button>';
     }).join('');
@@ -531,6 +531,7 @@
     if (window.HisnNative.isNative) applyReminders();
     applySettings();
     showView('home');
+    setTimeout(function () { var sp = $('splash'); if (sp) { sp.classList.add('gone'); setTimeout(function(){ sp.remove(); }, 700); } }, 1100);
   }
 
   // واجهة صغيرة للاختبار والتصوير
