@@ -52,7 +52,7 @@ function findChrome() {
   if (want('tasbih')) {
     await page.evaluate(() => window.HisnApp.showView('tasbih'));
     for (let i = 0; i < 33; i++) await page.click('#tasbih-circle');
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(3000);
     await shot('05-tasbih');
   }
   if (want('dark')) {

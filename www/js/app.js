@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.2.0';
+  var VERSION = '0.3.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -19,6 +19,12 @@
   var doneSets = load('doneSets', {}); // { 'YYYY-MM-DD': [setKey,...] }
   var favorites = load('favorites', []); // [{setKey, index}]
   var customAdhkar = load('custom', []); // [{id, title, text, repeat}]
+  var tasbih = load('tasbih', null); // {day, total, name, target, byName:{}}
+  var reminders = Object.assign({
+    morning: { on: true, time: '06:00' }, evening: { on: true, time: '17:00' },
+    sleep: { on: false, time: '22:30' }, waking: { on: false, time: '05:30' },
+    salawat: { on: false, interval: 60, quietStart: '23:00', quietEnd: '06:00' }
+  }, load('reminders', {}));
 
   function todayKey() { return L.dayKey(new Date()); }
   function progressOf(setKey) {
@@ -53,6 +59,7 @@
     copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
     share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg>',
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
+    beads: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="5" r="2.1"/><circle cx="18" cy="9" r="2.1"/><circle cx="18" cy="16" r="2.1"/><circle cx="12" cy="20" r="2.1"/><circle cx="6" cy="16" r="2.1"/><circle cx="6" cy="9" r="2.1"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 4.5v15l13-7.5Z"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>'
   };
@@ -75,6 +82,7 @@
     { id: 'home', label: 'الرئيسية', icon: 'home' },
     { id: 'search', label: 'البحث', icon: 'search' },
     { id: 'favorites', label: 'المفضلة', icon: 'star' },
+    { id: 'tasbih', label: 'السبحة', icon: 'beads' },
     { id: 'settings', label: 'الإعدادات', icon: 'settings' }
   ];
   function renderNav() {
@@ -87,7 +95,7 @@
   }
   function showView(id) {
     currentView = id;
-    ['home', 'reader', 'search', 'favorites', 'settings'].forEach(function (v) {
+    ['home', 'reader', 'search', 'favorites', 'tasbih', 'settings'].forEach(function (v) {
       var el = $('view-' + v);
       if (el) el.classList.toggle('hidden', v !== id);
     });
@@ -96,6 +104,7 @@
     window.scrollTo(0, 0);
     if (id === 'home') renderHome();
     if (id === 'favorites') renderFavorites();
+    if (id === 'tasbih') renderTasbih();
   }
 
   /* ---------- الرئيسية ---------- */
@@ -120,7 +129,7 @@
 
     var totalItems = SETS.reduce(function (a, s) { return a + s.items.length; }, 0);
     $('hero-stats').innerHTML =
-      '<div class="stat-chip"><b>' + arNum(SETS.length) + '</b><span>بابًا</span></div>' +
+      '<div class="stat-chip"><b>' + arNum(streak()) + '</b><span>أيام مداومة</span></div>' +
       '<div class="stat-chip"><b>' + arNum(totalItems) + '</b><span>ذكرًا ودعاء</span></div>' +
       '<div class="stat-chip"><b>' + arNum((doneSets[todayKey()] || []).length) + '</b><span>بابًا أتممته اليوم</span></div>';
 
@@ -305,6 +314,139 @@
     renderReader();
   }
 
+  /* ---------- المتابعة والسبحة ---------- */
+  function wirdDoneDays() {
+    return Object.keys(doneSets).filter(function (d) {
+      return doneSets[d].indexOf('morning') !== -1 || doneSets[d].indexOf('evening') !== -1;
+    });
+  }
+  function streak() { return L.computeStreak(wirdDoneDays(), new Date()); }
+
+  var TASBIH_NAMES = ['سُبْحَانَ اللَّهِ', 'الْحَمْدُ لِلَّهِ', 'اللَّهُ أَكْبَرُ', 'لَا إِلَهَ إِلَّا اللَّهُ', 'أَسْتَغْفِرُ اللَّهَ', 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ'];
+  function tasbihState() {
+    if (!tasbih || tasbih.day !== todayKey()) {
+      tasbih = { day: todayKey(), total: 0, name: TASBIH_NAMES[0], target: 33, byName: {} };
+    }
+    if (!tasbih.byName[tasbih.name]) tasbih.byName[tasbih.name] = { count: 0, cycles: 0 };
+    return tasbih;
+  }
+  function renderTasbih() {
+    var t = tasbihState();
+    var cur = t.byName[t.name];
+    $('tasbih-names').innerHTML = TASBIH_NAMES.map(function (n) {
+      return '<button class="chip' + (n === t.name ? ' active' : '') + '" data-name="' + esc(n) + '">' + esc(displayText(n)) + '</button>';
+    }).join('');
+    Array.prototype.forEach.call($('tasbih-names').children, function (btn) {
+      btn.addEventListener('click', function () { t.name = btn.dataset.name; save('tasbih', t); renderTasbih(); });
+    });
+    $('tasbih-name').textContent = displayText(t.name);
+    $('tasbih-count').textContent = cur.count;
+    $('tasbih-sub').textContent = t.target > 0 ? 'الهدف ' + t.target + '  •  الدورة ' + (cur.cycles + 1) : 'عدّ مفتوح بلا هدف';
+    $('tasbih-targets').innerHTML = [33, 100, 0].map(function (v) {
+      return '<button class="chip' + (t.target === v ? ' active' : '') + '" data-target="' + v + '">' + (v === 0 ? 'مفتوح' : v) + '</button>';
+    }).join('');
+    Array.prototype.forEach.call($('tasbih-targets').children, function (btn) {
+      btn.addEventListener('click', function () { t.target = +btn.dataset.target; save('tasbih', t); renderTasbih(); });
+    });
+    $('tasbih-total').textContent = t.total;
+    $('tasbih-cycles').textContent = Object.keys(t.byName).reduce(function (a, k) { return a + t.byName[k].cycles; }, 0);
+    $('streak-num').textContent = streak();
+    var done = wirdDoneDays();
+    var days = [];
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(); d.setDate(d.getDate() - i);
+      days.push({ key: L.dayKey(d), label: new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'narrow' }).format(d) });
+    }
+    $('week-row').innerHTML = days.map(function (d) {
+      return '<div class="week-day' + (done.indexOf(d.key) !== -1 ? ' done' : '') + '"><i></i><span>' + d.label + '</span></div>';
+    }).join('');
+  }
+  function tapTasbih() {
+    var t = tasbihState();
+    var cur = t.byName[t.name];
+    var res = L.tapTasbih({ count: cur.count, cycles: cur.cycles, target: t.target, total: t.total });
+    cur.count = res.state.count; cur.cycles = res.state.cycles; t.total = res.state.total;
+    save('tasbih', t);
+    buzz(res.reachedTarget ? 'complete' : 'tap');
+    if (res.reachedTarget) toast('أتممت ' + t.target + '، تقبّل الله');
+    renderTasbih();
+  }
+
+  /* ---------- التنبيهات ---------- */
+  var REMINDER_DEFS = [
+    { key: 'morning', name: 'أذكار الصباح', body: 'حان وقت أذكار الصباح، ابدأ يومك بحصن المسلم' },
+    { key: 'evening', name: 'أذكار المساء', body: 'حان وقت أذكار المساء' },
+    { key: 'sleep', name: 'أذكار النوم', body: 'قبل ما تنام، أذكار النوم في انتظارك' },
+    { key: 'waking', name: 'أذكار الاستيقاظ', body: 'الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور' }
+  ];
+  function buildReminderItems() {
+    var items = [];
+    REMINDER_DEFS.forEach(function (def, i) {
+      var r = reminders[def.key];
+      var t = r.on && L.parseTime(r.time);
+      if (t) items.push({ id: 100 + i, title: def.name, body: def.body, hour: t.hour, minute: t.minute });
+    });
+    if (reminders.salawat.on) {
+      var qs = L.parseTime(reminders.salawat.quietStart);
+      var qe = L.parseTime(reminders.salawat.quietEnd);
+      L.salawatSchedule({
+        intervalMinutes: reminders.salawat.interval,
+        quietStart: qs ? qs.hour : 23, quietEnd: qe ? qe.hour : 6
+      }).forEach(function (slot, i) {
+        items.push({ id: 200 + i, title: 'صلِّ على محمد', body: 'اللهم صلِّ وسلم على نبينا محمد', hour: slot.hour, minute: slot.minute });
+      });
+    }
+    return items;
+  }
+  function applyReminders() {
+    save('reminders', reminders);
+    var items = buildReminderItems();
+    window.HisnNative.scheduleDaily(items).then(function (res) {
+      if (res.denied) toast('إذن التنبيهات مرفوض، فعّله من إعدادات التليفون');
+      else if (res.native) toast(items.length ? 'اتظبطت التنبيهات (' + items.length + ' تنبيهًا يوميًا)' : 'التنبيهات متوقفة');
+    }).catch(function () {});
+  }
+  function renderReminders() {
+    var html = REMINDER_DEFS.map(function (def) {
+      var r = reminders[def.key];
+      return '<div class="reminder-row"><div class="grow"><div class="setting-name">' + def.name + '</div></div>' +
+        '<input type="time" data-rem-time="' + def.key + '" value="' + r.time + '">' +
+        '<button class="switch' + (r.on ? ' on' : '') + '" data-rem-on="' + def.key + '" role="switch" aria-label="' + def.name + '"><span></span></button></div>';
+    }).join('');
+    var sal = reminders.salawat;
+    html += '<div class="reminder-row"><div class="grow"><div class="setting-name">الصلاة على النبي</div>' +
+      '<div class="muted small">تذكير دوري، وساعات الهدوء من ' + sal.quietStart + ' إلى ' + sal.quietEnd + '</div></div>' +
+      '<button class="switch' + (sal.on ? ' on' : '') + '" data-rem-on="salawat" role="switch" aria-label="الصلاة على النبي"><span></span></button></div>' +
+      '<div class="setting-row col"><div class="setting-name">كل قد إيه؟</div>' +
+      '<select id="salawat-interval">' +
+      [15, 30, 60, 120].map(function (v) {
+        return '<option value="' + v + '"' + (sal.interval === v ? ' selected' : '') + '>' + (v < 60 ? 'كل ' + v + ' دقيقة' : v === 60 ? 'كل ساعة' : 'كل ساعتين') + '</option>';
+      }).join('') + '</select>' +
+      '<div class="row-2"><div><label class="muted small">هدوء من</label><input type="time" id="quiet-start" value="' + sal.quietStart + '"></div>' +
+      '<div><label class="muted small">هدوء إلى</label><input type="time" id="quiet-end" value="' + sal.quietEnd + '"></div></div></div>';
+    $('reminders-card').innerHTML = html;
+    $('reminders-note').textContent = window.HisnNative.isNative
+      ? 'التنبيهات بتتجدول على التليفون نفسه وبتشتغل والتطبيق مقفول، من غير إنترنت.'
+      : 'ملحوظة صريحة: وانت بتجرب في المتصفح، التنبيهات دي إعدادات محفوظة بس ومش هتوصل والتطبيق مقفول. التنبيه الحقيقي بيشتغل في نسخة الأندرويد (Capacitor LocalNotifications) بعد ما تتثبت على التليفون.';
+    Array.prototype.forEach.call($('reminders-card').querySelectorAll('[data-rem-on]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var k = btn.dataset.remOn;
+        reminders[k].on = !reminders[k].on;
+        renderReminders();
+        applyReminders();
+      });
+    });
+    Array.prototype.forEach.call($('reminders-card').querySelectorAll('[data-rem-time]'), function (input) {
+      input.addEventListener('change', function () {
+        reminders[input.dataset.remTime].time = input.value;
+        applyReminders();
+      });
+    });
+    $('salawat-interval').addEventListener('change', function (e) { reminders.salawat.interval = +e.target.value; applyReminders(); });
+    $('quiet-start').addEventListener('change', function (e) { reminders.salawat.quietStart = e.target.value; renderReminders(); applyReminders(); });
+    $('quiet-end').addEventListener('change', function (e) { reminders.salawat.quietEnd = e.target.value; renderReminders(); applyReminders(); });
+  }
+
   /* ---------- الإعدادات ---------- */
   function applySettings() {
     document.documentElement.dataset.theme = settings.dark ? 'dark' : 'light';
@@ -378,6 +520,15 @@
       renderReader();
     });
 
+    $('tasbih-circle').addEventListener('click', tapTasbih);
+    $('tasbih-reset').addEventListener('click', function () {
+      var t = tasbihState();
+      t.byName[t.name] = { count: 0, cycles: 0 };
+      save('tasbih', t);
+      renderTasbih();
+    });
+    renderReminders();
+    if (window.HisnNative.isNative) applyReminders();
     applySettings();
     showView('home');
   }

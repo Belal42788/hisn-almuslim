@@ -125,6 +125,28 @@
   </section>
 </main>
 
+<!-- السبحة -->
+<main id="view-tasbih" class="view hidden">
+  <header class="page-head"><h2>السبحة</h2></header>
+  <div class="tasbih-wrap">
+    <div class="tasbih-names" id="tasbih-names"></div>
+    <div class="tasbih-circle" id="tasbih-circle" role="button" tabindex="0" aria-label="المس للتسبيح">
+      <div class="tasbih-name" id="tasbih-name">سُبْحَانَ اللَّهِ</div>
+      <div class="tasbih-count" id="tasbih-count">0</div>
+      <div class="tasbih-sub" id="tasbih-sub"></div>
+    </div>
+    <div class="tasbih-targets" id="tasbih-targets"></div>
+    <div class="tasbih-stats">
+      <div class="stat-chip"><b id="tasbih-total">0</b><span>تسبيحة اليوم</span></div>
+      <div class="stat-chip"><b id="streak-num">0</b><span>أيام مداومة متتالية</span></div>
+      <div class="stat-chip"><b id="tasbih-cycles">0</b><span>دورات كاملة</span></div>
+    </div>
+    <div class="week-row" id="week-row"></div>
+    <p class="muted small" style="margin-top:10px">نقطة مضيئة تعني أنك أتممت أذكار الصباح أو المساء في ذلك اليوم</p>
+    <button class="btn" id="tasbih-reset" style="margin-top:16px">تصفير عدّاد هذا الذكر</button>
+  </div>
+</main>
+
 <!-- الإعدادات -->
 <main id="view-settings" class="view hidden">
   <header class="page-head"><h2>الإعدادات</h2></header>
@@ -148,7 +170,9 @@
         <button class="switch" id="set-vibrate" role="switch" aria-label="الاهتزاز"><span></span></button>
       </div>
     </div>
-    <div id="settings-extra"></div>
+    <div class="section-head" style="margin-top:26px"><h2>التنبيهات</h2></div>
+    <div class="setting-card" id="reminders-card"></div>
+    <div class="note-box" id="reminders-note"></div>
     <p class="muted small center" id="about-line"></p>
   </section>
 </main>
