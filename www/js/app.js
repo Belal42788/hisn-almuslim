@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.5.0';
+  var VERSION = '0.6.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -27,7 +27,8 @@
   var reminders = Object.assign({
     morning: { on: true, time: '06:00' }, evening: { on: true, time: '17:00' },
     sleep: { on: false, time: '22:30' }, waking: { on: false, time: '05:30' },
-    salawat: { on: false, interval: 60, quietStart: '23:00', quietEnd: '06:00' }
+    salawat: { on: false, interval: 60, quietStart: '23:00', quietEnd: '06:00' },
+    fasting: { on: true }, friday: { on: true }
   }, load('reminders', {}));
 
   function todayKey() { return L.dayKey(new Date()); }
@@ -379,6 +380,7 @@
     $('prayer-before').value = String(prayerCfg.beforeMinutes);
     $('prayer-adhan-on').classList.toggle('on', prayerCfg.adhanOn);
     renderQibla();
+    renderHijri();
     clearInterval(prayerTimer);
     prayerTimer = setInterval(function () {
       if (currentView !== 'prayer') { clearInterval(prayerTimer); return; }
@@ -413,6 +415,65 @@
     applyReminders();
   }
 
+  /* ---------- التقويم الهجري والصيام والجمعة ---------- */
+  function renderHijri() {
+    var now = new Date();
+    var h = L.hijriParts(now);
+    $('hijri-title').textContent = L.HIJRI_MONTHS[h.month - 1] + ' ' + h.year + ' هـ';
+    // أول يوم في الشهر الهجري الحالي
+    var first = new Date(now); first.setDate(first.getDate() - (h.day - 1));
+    var cells = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة']
+      .map(function (d) { return '<div class="dow">' + d.slice(0, 4) + '</div>'; }).join('');
+    var startDow = (first.getDay() + 1) % 7; // السبت أول الأسبوع هنا
+    for (var i = 0; i < startDow; i++) cells += '<div></div>';
+    for (var d = 0; d < 31; d++) {
+      var date = new Date(first); date.setDate(first.getDate() + d);
+      var hd = L.hijriParts(date);
+      if (hd.month !== h.month) break;
+      var cls = 'hijri-day' + (hd.day === h.day ? ' today' : '') +
+        (hd.day >= 13 && hd.day <= 15 ? ' white' : '');
+      var dot = (date.getDay() === 1 || date.getDay() === 4) ? '<i></i>' : '';
+      cells += '<div class="' + cls + '">' + hd.day + dot + '</div>';
+    }
+    $('hijri-grid').innerHTML = cells;
+    var next = L.fastingDays(now, 21).filter(function (f) {
+      return f.date.toDateString() !== now.toDateString();
+    })[0];
+    if (next) {
+      var names = { monday: 'الاثنين', thursday: 'الخميس', white: 'من الأيام البيض' };
+      $('fasting-next').innerHTML = 'أقرب صيام مستحب: <b>' +
+        next.types.map(function (t) { return names[t]; }).join(' و') + '</b>، ' +
+        new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }).format(next.date) +
+        ' (' + next.hijri.day + ' ' + L.HIJRI_MONTHS[next.hijri.month - 1] + ')';
+    }
+  }
+  function fastingFridayItems() {
+    var items = [], id = 5000;
+    if (reminders.fasting && reminders.fasting.on) {
+      L.fastingDays(new Date(), 21).forEach(function (f) {
+        var eve = new Date(f.date); eve.setDate(eve.getDate() - 1); eve.setHours(21, 0, 0, 0);
+        if (eve > new Date()) {
+          var what = f.types.indexOf('white') !== -1 ? 'من الأيام البيض' :
+            f.types.indexOf('monday') !== -1 ? 'الاثنين' : 'الخميس';
+          items.push({ id: id++, title: 'صيام بكرة', body: 'بكرة ' + what + '، نويت تصوم؟ تقبّل الله منك', at: eve });
+        }
+      });
+    }
+    if (reminders.friday && reminders.friday.on) {
+      for (var d = 0; d < 21; d++) {
+        var date = new Date(); date.setDate(date.getDate() + d);
+        if (date.getDay() !== 5) continue;
+        var morning = new Date(date); morning.setHours(9, 0, 0, 0);
+        if (morning > new Date()) items.push({ id: id++, title: 'سنن الجمعة', body: 'الغسل والتطيب والتبكير وكثرة الصلاة على النبي صلى الله عليه وسلم', at: morning });
+        var maghrib = timesFor(date).maghrib;
+        var hour = new Date(date); hour.setHours(0, 0, 0, 0);
+        hour.setMinutes(Math.round(maghrib * 60) - 60);
+        if (hour > new Date()) items.push({ id: id++, title: 'ساعة الإجابة', body: 'آخر ساعة قبل مغرب الجمعة، ادعُ الله بما تحب', at: hour });
+      }
+    }
+    return items;
+  }
+
   /* ---------- القبلة ---------- */
   var qiblaHeading = null, qiblaBuzzed = false;
   function renderQibla() {
@@ -441,6 +502,7 @@
       if (heading !== null && currentView === 'prayer') {
         qiblaHeading = heading;
         renderQibla();
+    renderHijri();
       }
     }
     if (typeof DeviceOrientationEvent !== 'undefined' &&
@@ -543,7 +605,7 @@
   function applyReminders() {
     save('reminders', reminders);
     var items = buildReminderItems();
-    window.HisnNative.scheduleDaily(items, prayerNotificationItems()).then(function (res) {
+    window.HisnNative.scheduleDaily(items, prayerNotificationItems().concat(fastingFridayItems())).then(function (res) {
       if (res.denied) toast('إذن التنبيهات مرفوض، فعّله من إعدادات التليفون');
       else if (res.native) toast('اتظبطت التنبيهات');
     }).catch(function () {});
@@ -566,6 +628,12 @@
       }).join('') + '</select>' +
       '<div class="row-2"><div><label class="muted small">هدوء من</label><input type="time" id="quiet-start" value="' + sal.quietStart + '"></div>' +
       '<div><label class="muted small">هدوء إلى</label><input type="time" id="quiet-end" value="' + sal.quietEnd + '"></div></div></div>';
+    html += '<div class="reminder-row"><div class="grow"><div class="setting-name">تذكير الصيام</div>' +
+      '<div class="muted small">ليلة الاثنين والخميس والأيام البيض، 9 مساءً</div></div>' +
+      '<button class="switch' + (reminders.fasting && reminders.fasting.on ? ' on' : '') + '" data-rem-on="fasting" role="switch" aria-label="تذكير الصيام"><span></span></button></div>' +
+      '<div class="reminder-row"><div class="grow"><div class="setting-name">سنن الجمعة وساعة الإجابة</div>' +
+      '<div class="muted small">9 صباحًا، وآخر ساعة قبل المغرب</div></div>' +
+      '<button class="switch' + (reminders.friday && reminders.friday.on ? ' on' : '') + '" data-rem-on="friday" role="switch" aria-label="سنن الجمعة"><span></span></button></div>';
     $('reminders-card').innerHTML = html;
     $('reminders-note').textContent = window.HisnNative.isNative
       ? 'التنبيهات بتتجدول على التليفون نفسه وبتشتغل والتطبيق مقفول، من غير إنترنت.'

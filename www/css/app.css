@@ -399,3 +399,13 @@ html[data-theme="dark"] .splash-logo{mix-blend-mode:normal;border-radius:24px}
 .qibla-n{position:absolute;top:12px;inset-inline:0;text-align:center;color:#cfd8c6;font-size:13px}
 .qibla-info{margin:18px 0 14px;font-size:17px;line-height:2}
 .qibla-info b{color:var(--accent)}
+.hijri-box{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:20px;backdrop-filter:blur(3px);box-shadow:inset 0 0 0 3px rgba(233,217,174,.20)}
+.hijri-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.hijri-grid .dow{font-size:12px;color:var(--muted);font-weight:700;padding:4px 0}
+.hijri-day{position:relative;padding:9px 0 13px;border-radius:12px;font-weight:600}
+.hijri-day.today{background:var(--accent);color:var(--on-accent)}
+.hijri-day.white{background:rgba(233,217,174,.55);color:#6b4e12}
+html[data-theme="dark"] .hijri-day.white{color:var(--gold-soft)}
+.hijri-day.today.white{background:var(--accent);color:var(--on-accent)}
+.hijri-day i{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.fasting-next{margin-top:12px;font-size:15.5px;line-height:2}

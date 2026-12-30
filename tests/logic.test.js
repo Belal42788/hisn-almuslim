@@ -144,3 +144,15 @@ test('اتجاه القبلة والمسافة من القاهرة', () => {
   assert.strictEqual(L.angleDiff(350, 10), 20);
   assert.strictEqual(L.angleDiff(136, 136), 0);
 });
+
+test('الهجري وأيام الصيام', () => {
+  const h = L.hijriParts(new Date(2026, 11, 30));
+  assert.deepStrictEqual(h, { month: 7, day: 21, year: 1448 });
+  assert.strictEqual(L.HIJRI_MONTHS[h.month - 1], 'رجب');
+  const days = L.fastingDays(new Date(2026, 11, 28), 14); // اثنين ٢٨ ديسمبر ٢٠٢٦
+  assert.ok(days.some(d => d.types.includes('monday')));
+  assert.ok(days.some(d => d.types.includes('thursday')));
+  for (const d of days) {
+    if (d.types.includes('white')) assert.ok(d.hijri.day >= 13 && d.hijri.day <= 15);
+  }
+});

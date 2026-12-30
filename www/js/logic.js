@@ -241,7 +241,34 @@
     return d > 180 ? 360 - d : d;
   }
 
+  // التاريخ الهجري من تقويم النظام (أم القرى الحسابي في المتصفح والأندرويد)
+  function hijriParts(date) {
+    var parts = new Intl.DateTimeFormat('en-u-ca-islamic', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(date);
+    var out = {};
+    parts.forEach(function (p) { if (p.type !== 'literal' && p.type !== 'era') out[p.type] = parseInt(p.value, 10); });
+    return out; // {day, month, year}
+  }
+  var HIJRI_MONTHS = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة',
+    'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
+  // أيام الصيام المستحبة في مدى: اثنين وخميس وأيام بيض (13 و14 و15 هجري)
+  function fastingDays(start, days) {
+    var out = [];
+    for (var i = 0; i < days; i++) {
+      var d = new Date(start); d.setDate(d.getDate() + i); d.setHours(12, 0, 0, 0);
+      var types = [];
+      if (d.getDay() === 1) types.push('monday');
+      if (d.getDay() === 4) types.push('thursday');
+      var h = hijriParts(d);
+      if (h.day >= 13 && h.day <= 15) types.push('white');
+      if (types.length) out.push({ date: d, types: types, hijri: h });
+    }
+    return out;
+  }
+
   return {
+    hijriParts: hijriParts,
+    HIJRI_MONTHS: HIJRI_MONTHS,
+    fastingDays: fastingDays,
     qiblaBearing: qiblaBearing,
     distanceKm: distanceKm,
     angleDiff: angleDiff,
