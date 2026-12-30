@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e3b2e">
-<title>حصن المسلم</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>حِصني</title>
+<link rel="icon" href="img/logo.webp" type="image/webp">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<div id="splash"><div class="splash-inner"><div class="splash-title">حصن المسلم</div><div class="splash-sub">أذكار من الكتاب والسنة</div></div></div>
+<div id="splash"><div class="splash-inner"><img class="splash-logo" src="img/logo.webp" alt="حِصني"><div class="splash-sub">أذكار من الكتاب والسنة</div></div></div>
 
 <!-- الرئيسية -->
 <main id="view-home" class="view">
   <header class="hero">
     <div class="hero-top">
       <div>
-        <h1 class="app-title">حصن المسلم</h1>
+        <h1 class="app-title">حِصني</h1>
         <p class="hero-sub" id="hero-date"></p>
       </div>
       <button class="icon-btn hero-btn" id="btn-theme" aria-label="الوضع الليلي"></button>
@@ -32,6 +32,7 @@
         <span id="ring-pct">٠٪</span>
       </div>
     </div>
+    <button class="next-prayer" id="next-prayer"></button>
     <div class="hero-stats" id="hero-stats"></div>
   </header>
 
@@ -124,6 +125,61 @@
     </form>
     <div class="section-head" style="margin-top:28px"><h2>المفضلة</h2><span class="muted" id="fav-count"></span></div>
     <div id="fav-list"></div>
+  </section>
+</main>
+
+<!-- مواقيت الصلاة -->
+<main id="view-prayer" class="view hidden">
+  <header class="page-head"><h2>مواقيت الصلاة</h2></header>
+  <section class="section">
+    <div class="prayer-hero">
+      <div class="muted" id="prayer-city"></div>
+      <div class="prayer-next-name" id="prayer-next-name"></div>
+      <div class="prayer-countdown" id="prayer-countdown"></div>
+      <div class="muted" id="prayer-next-at"></div>
+    </div>
+    <div id="prayer-list" style="margin-top:16px"></div>
+    <div class="section-head" style="margin-top:26px"><h2>المكان وطريقة الحساب</h2></div>
+    <div class="setting-card">
+      <div class="setting-row col">
+        <div class="setting-name">المدينة</div>
+        <select id="prayer-city-select"></select>
+        <button class="btn" id="prayer-geolocate">تحديد موقعي من التليفون</button>
+        <div class="row-2">
+          <div><label class="muted small">خط العرض</label><input type="number" step="0.0001" id="prayer-lat"></div>
+          <div><label class="muted small">خط الطول</label><input type="number" step="0.0001" id="prayer-lng"></div>
+        </div>
+      </div>
+      <div class="setting-row col">
+        <div class="setting-name">طريقة الحساب</div>
+        <select id="prayer-method">
+          <option value="egypt">الهيئة المصرية العامة للمساحة</option>
+          <option value="mwl">رابطة العالم الإسلامي</option>
+          <option value="isna">أمريكا الشمالية ISNA</option>
+          <option value="dubai">دبي</option>
+        </select>
+        <div class="setting-name">العصر</div>
+        <select id="prayer-asr">
+          <option value="1">الجمهور (شافعي ومالكي وحنبلي)</option>
+          <option value="2">حنفي</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-name">تنبيه الأذان</div><div class="muted small">إشعار عند دخول وقت كل صلاة</div></div>
+        <button class="switch" id="prayer-adhan-on" role="switch" aria-label="تنبيه الأذان"><span></span></button>
+      </div>
+      <div class="setting-row col">
+        <div class="setting-name">تذكير قبل الصلاة</div>
+        <select id="prayer-before">
+          <option value="0">من غير تذكير قبلها</option>
+          <option value="5">قبلها بـ5 دقائق</option>
+          <option value="10">قبلها بـ10 دقائق</option>
+          <option value="15">قبلها بـ15 دقيقة</option>
+          <option value="30">قبلها بـ30 دقيقة</option>
+        </select>
+      </div>
+    </div>
+    <div class="note-box">المواقيت بتتحسب على الجهاز نفسه بمعادلات فلكية، من غير إنترنت. تنبيهات الأذان بتتجدول لأسبوع قدام وبتتجدد كل ما تفتح التطبيق، وبتشتغل في نسخة الأندرويد.</div>
   </section>
 </main>
 

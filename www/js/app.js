@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.3.1';
+  var VERSION = '0.4.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -20,6 +20,10 @@
   var favorites = load('favorites', []); // [{setKey, index}]
   var customAdhkar = load('custom', []); // [{id, title, text, repeat}]
   var tasbih = load('tasbih', null); // {day, total, name, target, byName:{}}
+  var prayerCfg = Object.assign({
+    city: 'القاهرة', lat: 30.0444, lng: 31.2357, tz: 2, method: 'egypt', asrFactor: 1,
+    adhanOn: true, beforeMinutes: 10
+  }, load('prayer', {}));
   var reminders = Object.assign({
     morning: { on: true, time: '06:00' }, evening: { on: true, time: '17:00' },
     sleep: { on: false, time: '22:30' }, waking: { on: false, time: '05:30' },
@@ -59,6 +63,7 @@
     copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
     share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg>',
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
+    mosque: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.8 1.6 4.5 3.4 4.5 6.5V21h-9V9.5C7.5 6.4 11.2 4.6 12 3Z"/><path d="M4 21v-8M20 21v-8M2.5 21h19"/></svg>',
     beads: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="5" r="2.1"/><circle cx="18" cy="9" r="2.1"/><circle cx="18" cy="16" r="2.1"/><circle cx="12" cy="20" r="2.1"/><circle cx="6" cy="16" r="2.1"/><circle cx="6" cy="9" r="2.1"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 4.5v15l13-7.5Z"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>'
@@ -82,6 +87,7 @@
     { id: 'home', label: 'الرئيسية', icon: 'home' },
     { id: 'search', label: 'البحث', icon: 'search' },
     { id: 'favorites', label: 'المفضلة', icon: 'star' },
+    { id: 'prayer', label: 'الصلاة', icon: 'mosque' },
     { id: 'tasbih', label: 'السبحة', icon: 'beads' },
     { id: 'settings', label: 'الإعدادات', icon: 'settings' }
   ];
@@ -95,7 +101,7 @@
   }
   function showView(id) {
     currentView = id;
-    ['home', 'reader', 'search', 'favorites', 'tasbih', 'settings'].forEach(function (v) {
+    ['home', 'reader', 'search', 'favorites', 'prayer', 'tasbih', 'settings'].forEach(function (v) {
       var el = $('view-' + v);
       if (el) el.classList.toggle('hidden', v !== id);
     });
@@ -105,6 +111,7 @@
     if (id === 'home') renderHome();
     if (id === 'favorites') renderFavorites();
     if (id === 'tasbih') renderTasbih();
+    if (id === 'prayer') renderPrayer();
   }
 
   /* ---------- الرئيسية ---------- */
@@ -133,6 +140,7 @@
       '<div class="stat-chip"><b>' + arNum(totalItems) + '</b><span>ذكرًا ودعاء</span></div>' +
       '<div class="stat-chip"><b>' + arNum((doneSets[todayKey()] || []).length) + '</b><span>بابًا أتممته اليوم</span></div>';
 
+    renderNextPrayerChip();
     $('chapters-count').textContent = arNum(SETS.length) + ' بابًا';
     $('chapters').innerHTML = SETS.map(function (set, i) {
       var st = progressOf(set.key);
@@ -291,7 +299,7 @@
       window.HisnNative.copyText(item.arabic).then(function () { toast('نُسخ الذكر'); }, function () { toast('تعذّر النسخ'); });
     });
     $('act-share').addEventListener('click', function () {
-      var text = item.arabic + (item.source_ar ? '\n\n' + item.source_ar : '') + '\n\nمن حصن المسلم';
+      var text = item.arabic + (item.source_ar ? '\n\n' + item.source_ar : '') + '\n\nمن تطبيق حِصني';
       window.HisnNative.shareText(reader.set.title_ar, text).catch(function () {
         window.HisnNative.copyText(text).then(function () { toast('المشاركة غير متاحة هنا، نُسخ النص بدلًا منها'); });
       });
@@ -312,6 +320,99 @@
       buzz('tap');
     }
     renderReader();
+  }
+
+  /* ---------- مواقيت الصلاة ---------- */
+  var PRAYER_NAMES = { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
+  var METHODS = {
+    egypt: { fajr: 19.5, isha: 17.5 }, mwl: { fajr: 18, isha: 17 },
+    isna: { fajr: 15, isha: 15 }, dubai: { fajr: 18.2, isha: 18.2 }
+  };
+  var CITIES = [
+    { name: 'القاهرة', tz: 2, lat: 30.0444, lng: 31.2357 }, { name: 'المقطم', tz: 2, lat: 30.0128, lng: 31.3103 },
+    { name: 'الإسكندرية', tz: 2, lat: 31.2001, lng: 29.9187 }, { name: 'المنصورة', tz: 2, lat: 31.0409, lng: 31.3785 },
+    { name: 'طنطا', tz: 2, lat: 30.7865, lng: 31.0004 }, { name: 'أسيوط', tz: 2, lat: 27.1783, lng: 31.1859 },
+    { name: 'الأقصر', tz: 2, lat: 25.6872, lng: 32.6396 }, { name: 'مكة المكرمة', tz: 3, lat: 21.4225, lng: 39.8262 },
+    { name: 'المدينة المنورة', tz: 3, lat: 24.4672, lng: 39.6111 }, { name: 'الرياض', tz: 3, lat: 24.7136, lng: 46.6753 },
+    { name: 'دبي', tz: 4, lat: 25.2048, lng: 55.2708 }, { name: 'عمّان', tz: 3, lat: 31.9539, lng: 35.9106 }
+  ];
+  function timesFor(date) {
+    var m = METHODS[prayerCfg.method] || METHODS.egypt;
+    return L.prayerTimes(date, prayerCfg.lat, prayerCfg.lng, prayerCfg.tz != null ? prayerCfg.tz : -date.getTimezoneOffset() / 60,
+      { fajr: m.fajr, isha: m.isha, asrFactor: prayerCfg.asrFactor });
+  }
+  function nextPrayerInfo() {
+    var now = new Date();
+    var tomorrow = new Date(now); tomorrow.setDate(tomorrow.getDate() + 1);
+    return L.nextPrayer(now, timesFor(now), timesFor(tomorrow));
+  }
+  function countdownText(at) {
+    var diff = Math.max(0, at - new Date());
+    var h = Math.floor(diff / 3600000), m = Math.floor(diff % 3600000 / 60000), sec = Math.floor(diff % 60000 / 1000);
+    return h + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+  }
+  function renderNextPrayerChip() {
+    var n = nextPrayerInfo();
+    $('next-prayer').innerHTML = 'الصلاة الجاية: <b>' + PRAYER_NAMES[n.key] + '</b> ' +
+      L.formatTime(n.at.getHours() + n.at.getMinutes() / 60) + '  •  باقي ' + countdownText(n.at).slice(0, -3);
+    $('next-prayer').onclick = function () { showView('prayer'); };
+  }
+  var prayerTimer = null;
+  function renderPrayer() {
+    var now = new Date();
+    var times = timesFor(now);
+    var n = nextPrayerInfo();
+    $('prayer-city').textContent = prayerCfg.city + '  •  ' +
+      new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
+    $('prayer-next-name').textContent = PRAYER_NAMES[n.key] + (n.tomorrow ? ' (بكرة)' : '');
+    $('prayer-next-at').textContent = 'الساعة ' + L.formatTime(n.at.getHours() + n.at.getMinutes() / 60);
+    $('prayer-countdown').textContent = countdownText(n.at);
+    $('prayer-list').innerHTML = Object.keys(PRAYER_NAMES).map(function (k) {
+      return '<div class="prayer-row' + (k === n.key && !n.tomorrow ? ' next' : '') + '">' +
+        '<span class="p-name">' + PRAYER_NAMES[k] + '</span>' +
+        '<span class="p-time">' + L.formatTime(times[k]) + '</span></div>';
+    }).join('');
+    $('prayer-city-select').innerHTML = CITIES.map(function (c) {
+      return '<option' + (c.name === prayerCfg.city ? ' selected' : '') + '>' + c.name + '</option>';
+    }).join('') + (CITIES.some(function (c) { return c.name === prayerCfg.city; }) ? '' : '<option selected>' + esc(prayerCfg.city) + '</option>');
+    $('prayer-lat').value = prayerCfg.lat;
+    $('prayer-lng').value = prayerCfg.lng;
+    $('prayer-method').value = prayerCfg.method;
+    $('prayer-asr').value = String(prayerCfg.asrFactor);
+    $('prayer-before').value = String(prayerCfg.beforeMinutes);
+    $('prayer-adhan-on').classList.toggle('on', prayerCfg.adhanOn);
+    clearInterval(prayerTimer);
+    prayerTimer = setInterval(function () {
+      if (currentView !== 'prayer') { clearInterval(prayerTimer); return; }
+      var nn = nextPrayerInfo();
+      $('prayer-countdown').textContent = countdownText(nn.at);
+      if (nn.key !== n.key) renderPrayer();
+    }, 1000);
+  }
+  function prayerNotificationItems() {
+    if (!prayerCfg.adhanOn) return [];
+    var items = [], id = 1000;
+    for (var d = 0; d < 7; d++) {
+      var date = new Date(); date.setDate(date.getDate() + d);
+      var times = timesFor(date);
+      ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(function (k) {
+        var at = new Date(date); at.setHours(0, 0, 0, 0);
+        at.setMinutes(Math.round(times[k] * 60));
+        if (at > new Date()) {
+          items.push({ id: id++, title: 'حان وقت صلاة ' + PRAYER_NAMES[k], body: 'الله أكبر، حان الآن وقت صلاة ' + PRAYER_NAMES[k] + ' في ' + prayerCfg.city, at: at });
+          if (prayerCfg.beforeMinutes > 0) {
+            var before = new Date(at.getTime() - prayerCfg.beforeMinutes * 60000);
+            if (before > new Date()) items.push({ id: id++, title: 'صلاة ' + PRAYER_NAMES[k] + ' قربت', body: 'باقي ' + prayerCfg.beforeMinutes + ' دقائق على صلاة ' + PRAYER_NAMES[k], at: before });
+          }
+        }
+      });
+    }
+    return items;
+  }
+  function savePrayerCfg() {
+    save('prayer', prayerCfg);
+    renderPrayer();
+    applyReminders();
   }
 
   /* ---------- المتابعة والسبحة ---------- */
@@ -374,7 +475,7 @@
 
   /* ---------- التنبيهات ---------- */
   var REMINDER_DEFS = [
-    { key: 'morning', name: 'أذكار الصباح', body: 'حان وقت أذكار الصباح، ابدأ يومك بحصن المسلم' },
+    { key: 'morning', name: 'أذكار الصباح', body: 'حان وقت أذكار الصباح، ابدأ يومك مع حِصني' },
     { key: 'evening', name: 'أذكار المساء', body: 'حان وقت أذكار المساء' },
     { key: 'sleep', name: 'أذكار النوم', body: 'قبل ما تنام، أذكار النوم في انتظارك' },
     { key: 'waking', name: 'أذكار الاستيقاظ', body: 'الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور' }
@@ -401,9 +502,9 @@
   function applyReminders() {
     save('reminders', reminders);
     var items = buildReminderItems();
-    window.HisnNative.scheduleDaily(items).then(function (res) {
+    window.HisnNative.scheduleDaily(items, prayerNotificationItems()).then(function (res) {
       if (res.denied) toast('إذن التنبيهات مرفوض، فعّله من إعدادات التليفون');
-      else if (res.native) toast(items.length ? 'اتظبطت التنبيهات (' + items.length + ' تنبيهًا يوميًا)' : 'التنبيهات متوقفة');
+      else if (res.native) toast('اتظبطت التنبيهات');
     }).catch(function () {});
   }
   function renderReminders() {
@@ -432,7 +533,28 @@
       btn.addEventListener('click', function () {
         var k = btn.dataset.remOn;
         reminders[k].on = !reminders[k].on;
-        renderReminders();
+        $('prayer-city-select').addEventListener('change', function (e) {
+      var c = CITIES.find(function (x) { return x.name === e.target.value; });
+      if (c) { prayerCfg.city = c.name; prayerCfg.lat = c.lat; prayerCfg.lng = c.lng; prayerCfg.tz = c.tz; savePrayerCfg(); }
+    });
+    $('prayer-geolocate').addEventListener('click', function () {
+      if (!navigator.geolocation) { toast('تحديد الموقع غير متاح هنا'); return; }
+      toast('بحدد موقعك...');
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        prayerCfg.city = 'موقعي الحالي'; prayerCfg.tz = -new Date().getTimezoneOffset() / 60;
+        prayerCfg.lat = +pos.coords.latitude.toFixed(4);
+        prayerCfg.lng = +pos.coords.longitude.toFixed(4);
+        savePrayerCfg();
+        toast('اتحدد موقعك واتحسبت المواقيت عليه');
+      }, function () { toast('تعذّر تحديد الموقع، اختر مدينة أو اكتب الإحداثيات'); }, { timeout: 12000 });
+    });
+    $('prayer-lat').addEventListener('change', function (e) { prayerCfg.lat = parseFloat(e.target.value) || prayerCfg.lat; prayerCfg.city = 'مكان مخصص'; savePrayerCfg(); });
+    $('prayer-lng').addEventListener('change', function (e) { prayerCfg.lng = parseFloat(e.target.value) || prayerCfg.lng; prayerCfg.city = 'مكان مخصص'; savePrayerCfg(); });
+    $('prayer-method').addEventListener('change', function (e) { prayerCfg.method = e.target.value; savePrayerCfg(); });
+    $('prayer-asr').addEventListener('change', function (e) { prayerCfg.asrFactor = +e.target.value; savePrayerCfg(); });
+    $('prayer-before').addEventListener('change', function (e) { prayerCfg.beforeMinutes = +e.target.value; savePrayerCfg(); });
+    $('prayer-adhan-on').addEventListener('click', function () { prayerCfg.adhanOn = !prayerCfg.adhanOn; savePrayerCfg(); });
+    renderReminders();
         applyReminders();
       });
     });
@@ -472,7 +594,7 @@
     $('btn-back').innerHTML = ICONS.back;
     $('btn-prev').innerHTML = ICONS.prev;
     $('btn-next').innerHTML = ICONS.next;
-    $('about-line').textContent = 'حصن المسلم — نسخة بلال الخاصة  •  إصدار ' + arNum(VERSION) + '  •  يعمل دون إنترنت';
+    $('about-line').textContent = 'حِصني — نسخة بلال الخاصة  •  إصدار ' + arNum(VERSION) + '  •  يعمل دون إنترنت';
 
     $('btn-theme').addEventListener('click', function () { updateSettings({ dark: !settings.dark }); });
     $('set-dark').addEventListener('click', function () { updateSettings({ dark: !settings.dark }); });

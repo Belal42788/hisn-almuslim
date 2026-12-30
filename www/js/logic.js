@@ -139,7 +139,91 @@
     return { hour: hour, minute: minute };
   }
 
+  /*
+   * مواقيت الصلاة محسوبة على الجهاز (خوارزمية فلكية قياسية، USNO).
+   * method: {fajr: زاوية الفجر, isha: زاوية العشاء, asrFactor: 1 شافعي/مالكي/حنبلي، 2 حنفي}
+   * الافتراضي طريقة الهيئة المصرية العامة للمساحة: فجر 19.5 وعشاء 17.5.
+   * يرجع {fajr, sunrise, dhuhr, asr, maghrib, isha} بساعات عشرية بالتوقيت المحلي.
+   */
+  var D2R = Math.PI / 180;
+  function fixAngle(a) { a = a % 360; return a < 0 ? a + 360 : a; }
+  function fixHour(a) { a = a % 24; return a < 0 ? a + 24 : a; }
+  function julianDay(y, m, d) {
+    if (m <= 2) { y -= 1; m += 12; }
+    var A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+    return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+  }
+  function sunPosition(jd) {
+    var D = jd - 2451545.0;
+    var g = fixAngle(357.529 + 0.98560028 * D) * D2R;
+    var q = fixAngle(280.459 + 0.98564736 * D);
+    var L = fixAngle(q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * D2R;
+    var e = (23.439 - 0.00000036 * D) * D2R;
+    var RA = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)) / D2R / 15;
+    var decl = Math.asin(Math.sin(e) * Math.sin(L)) / D2R;
+    var eqT = q / 15 - fixHour(RA);
+    return { declination: decl, equation: eqT };
+  }
+  function prayerTimes(date, lat, lng, tzOffsetHours, method) {
+    method = method || {};
+    var fajrAngle = method.fajr != null ? method.fajr : 19.5;
+    var ishaAngle = method.isha != null ? method.isha : 17.5;
+    var asrFactor = method.asrFactor || 1;
+    var jd = julianDay(date.getFullYear(), date.getMonth() + 1, date.getDate()) - lng / 360;
+    function midDay(t) {
+      var eqt = sunPosition(jd + t).equation;
+      return fixHour(12 - eqt);
+    }
+    function angleTime(angle, t, direction) {
+      var decl = sunPosition(jd + t).declination * D2R;
+      var noon = midDay(t);
+      var cosH = (-Math.sin(angle * D2R) - Math.sin(decl) * Math.sin(lat * D2R)) /
+                 (Math.cos(decl) * Math.cos(lat * D2R));
+      cosH = Math.max(-1, Math.min(1, cosH));
+      var H = Math.acos(cosH) / D2R / 15;
+      return noon + (direction === 'ccw' ? -H : H);
+    }
+    function asrTime(t) {
+      var decl = sunPosition(jd + t).declination;
+      var angle = -Math.atan(1 / (asrFactor + Math.tan(Math.abs(lat - decl) * D2R))) / D2R;
+      return angleTime(angle, t, 'cw');
+    }
+    var adjust = tzOffsetHours - lng / 15;
+    var times = {
+      fajr: angleTime(fajrAngle, 5 / 24, 'ccw'),
+      sunrise: angleTime(0.833, 6 / 24, 'ccw'),
+      dhuhr: midDay(12 / 24),
+      asr: asrTime(13 / 24),
+      maghrib: angleTime(0.833, 18 / 24, 'cw'),
+      isha: angleTime(ishaAngle, 18 / 24, 'cw')
+    };
+    Object.keys(times).forEach(function (k) { times[k] = fixHour(times[k] + adjust); });
+    return times;
+  }
+  // الصلاة الجاية من قائمة اليوم وبكرة: يرجع {key, at:Date, tomorrow}
+  function nextPrayer(now, todayTimes, tomorrowTimes) {
+    var order = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+    for (var i = 0; i < order.length; i++) {
+      var at = new Date(now); at.setHours(0, 0, 0, 0);
+      at.setMinutes(Math.round(todayTimes[order[i]] * 60));
+      if (at > now) return { key: order[i], at: at, tomorrow: false };
+    }
+    var fajr = new Date(now); fajr.setDate(fajr.getDate() + 1); fajr.setHours(0, 0, 0, 0);
+    fajr.setMinutes(Math.round(tomorrowTimes.fajr * 60));
+    return { key: 'fajr', at: fajr, tomorrow: true };
+  }
+  function formatTime(hoursFloat) {
+    var total = Math.round(hoursFloat * 60) % (24 * 60);
+    var h = Math.floor(total / 60), m = total % 60;
+    var suffix = h < 12 ? 'ص' : 'م';
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return h12 + ':' + String(m).padStart(2, '0') + ' ' + suffix;
+  }
+
   return {
+    prayerTimes: prayerTimes,
+    nextPrayer: nextPrayer,
+    formatTime: formatTime,
     stripDiacritics: stripDiacritics,
     normalizeArabic: normalizeArabic,
     searchAdhkar: searchAdhkar,

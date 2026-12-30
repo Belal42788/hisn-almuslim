@@ -55,6 +55,11 @@ function findChrome() {
     await page.waitForTimeout(3000);
     await shot('05-tasbih');
   }
+  if (want('prayer')) {
+    await page.evaluate(() => window.HisnApp.showView('prayer'));
+    await page.waitForTimeout(500);
+    await shot('08-prayer');
+  }
   if (want('dark')) {
     await page.evaluate(() => { window.HisnApp.showView('home'); document.getElementById('btn-theme').click(); });
     await page.waitForTimeout(400);

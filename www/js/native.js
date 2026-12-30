@@ -42,9 +42,10 @@
    * داخل الأندرويد: LocalNotifications. في الويب: لا جدولة حقيقية والتنبيه يعمل
    * فقط والتطبيق مفتوح (يُعلَن ذلك للمستخدم صراحة في الواجهة).
    */
-  function scheduleDaily(items) {
+  function scheduleDaily(items, atItems) {
     var ln = plugin('LocalNotifications');
     if (!ln) return Promise.resolve({ native: false, scheduled: 0 });
+    atItems = atItems || [];
     return ln.requestPermissions().then(function (perm) {
       if (perm.display !== 'granted') return { native: true, scheduled: 0, denied: true };
       return ln.getPending().then(function (pending) {
@@ -52,15 +53,20 @@
           ? ln.cancel({ notifications: pending.notifications.map(function (n) { return { id: n.id }; }) })
           : Promise.resolve();
         return cancel.then(function () {
-          if (!items.length) return { native: true, scheduled: 0 };
-          return ln.schedule({
-            notifications: items.map(function (it) {
-              return {
-                id: it.id, title: it.title, body: it.body,
-                schedule: { on: { hour: it.hour, minute: it.minute }, allowWhileIdle: true }
-              };
-            })
-          }).then(function () { return { native: true, scheduled: items.length }; });
+          var all = items.map(function (it) {
+            return {
+              id: it.id, title: it.title, body: it.body,
+              schedule: { on: { hour: it.hour, minute: it.minute }, allowWhileIdle: true }
+            };
+          }).concat(atItems.map(function (it) {
+            return {
+              id: it.id, title: it.title, body: it.body,
+              schedule: { at: it.at, allowWhileIdle: true }
+            };
+          }));
+          if (!all.length) return { native: true, scheduled: 0 };
+          return ln.schedule({ notifications: all })
+            .then(function () { return { native: true, scheduled: all.length }; });
         });
       });
     });

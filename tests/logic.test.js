@@ -109,3 +109,29 @@ test('تحليل الوقت', () => {
   assert.strictEqual(L.parseTime('25:00'), null);
   assert.strictEqual(L.parseTime(''), null);
 });
+
+test('مواقيت الصلاة: القاهرة ٣٠ ديسمبر بالطريقة المصرية', () => {
+  const t = L.prayerTimes(new Date(2026, 11, 30), 30.0444, 31.2357, 2);
+  const mins = h => Math.round(h * 60);
+  // قيم معروفة تقريبية لمواقيت القاهرة في هذا اليوم (±3 دقائق)
+  assert.ok(Math.abs(mins(t.fajr) - (5 * 60 + 19)) <= 3, 'fajr ' + L.formatTime(t.fajr));
+  assert.ok(Math.abs(mins(t.sunrise) - (6 * 60 + 51)) <= 3, 'sunrise ' + L.formatTime(t.sunrise));
+  assert.ok(Math.abs(mins(t.dhuhr) - (11 * 60 + 57)) <= 3, 'dhuhr ' + L.formatTime(t.dhuhr));
+  assert.ok(Math.abs(mins(t.asr) - (14 * 60 + 46)) <= 3, 'asr ' + L.formatTime(t.asr));
+  assert.ok(Math.abs(mins(t.maghrib) - (17 * 60 + 4)) <= 3, 'maghrib ' + L.formatTime(t.maghrib));
+  assert.ok(Math.abs(mins(t.isha) - (18 * 60 + 27)) <= 3, 'isha ' + L.formatTime(t.isha));
+  assert.ok(t.fajr < t.sunrise && t.sunrise < t.dhuhr && t.dhuhr < t.asr && t.asr < t.maghrib && t.maghrib < t.isha);
+});
+
+test('الصلاة الجاية والعد التنازلي', () => {
+  const today = L.prayerTimes(new Date(2026, 11, 30), 30.0444, 31.2357, 2);
+  const tomorrow = L.prayerTimes(new Date(2026, 11, 31), 30.0444, 31.2357, 2);
+  const noon = new Date(2026, 11, 30, 12, 30);
+  assert.strictEqual(L.nextPrayer(noon, today, tomorrow).key, 'asr');
+  const night = new Date(2026, 11, 30, 23, 0);
+  const n = L.nextPrayer(night, today, tomorrow);
+  assert.strictEqual(n.key, 'fajr');
+  assert.strictEqual(n.tomorrow, true);
+  assert.strictEqual(L.formatTime(5.3), '5:18 ص');
+  assert.strictEqual(L.formatTime(17.08), '5:05 م');
+});
