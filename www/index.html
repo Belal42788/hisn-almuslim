@@ -38,7 +38,7 @@
 
   <section class="section">
     <div class="section-head">
-      <h2>أبواب حصن المسلم</h2>
+      <h2 data-i18n="chapters">أبواب حصن المسلم</h2>
       <span class="muted" id="chapters-count"></span>
     </div>
     <div id="chapters" class="chapters"></div>
@@ -88,7 +88,7 @@
 
 <!-- البحث -->
 <main id="view-search" class="view hidden">
-  <header class="page-head"><h2>البحث في الأذكار</h2></header>
+  <header class="page-head"><h2 data-i18n="searchTitle">البحث في الأذكار</h2></header>
   <section class="section">
     <div class="search-box">
       <span class="s-icon" id="search-icon"></span>
@@ -100,7 +100,7 @@
 
 <!-- المفضلة وأذكاري -->
 <main id="view-favorites" class="view hidden">
-  <header class="page-head"><h2>المفضلة وأذكاري</h2></header>
+  <header class="page-head"><h2 data-i18n="favoritesTitle">المفضلة وأذكاري</h2></header>
   <section class="section">
     <div class="section-head"><h2>أذكاري الخاصة</h2></div>
     <div id="custom-list"></div>
@@ -130,7 +130,7 @@
 
 <!-- مواقيت الصلاة -->
 <main id="view-prayer" class="view hidden">
-  <header class="page-head"><h2>مواقيت الصلاة</h2></header>
+  <header class="page-head"><h2 data-i18n="prayerTitle">مواقيت الصلاة</h2></header>
   <section class="section">
     <div class="prayer-hero">
       <div class="muted" id="prayer-city"></div>
@@ -139,6 +139,17 @@
       <div class="muted" id="prayer-next-at"></div>
     </div>
     <div id="prayer-list" style="margin-top:16px"></div>
+    <div class="section-head" style="margin-top:26px"><h2 data-i18n="qibla">اتجاه القبلة</h2></div>
+    <div class="qibla-box">
+      <div class="qibla-dial" id="qibla-dial">
+        <div class="qibla-needle" id="qibla-needle"></div>
+        <div class="qibla-center"></div>
+        <span class="qibla-n">شمال</span>
+      </div>
+      <div class="qibla-info" id="qibla-info"></div>
+      <button class="btn primary" id="qibla-start">تشغيل البوصلة</button>
+      <p class="muted small">حط التليفون أفقي وبعيد عن أي معدن أو مغناطيس. السهم الذهبي هو اتجاه الكعبة، ولما يثبت لفوق تبقى واقف للقبلة.</p>
+    </div>
     <div class="section-head" style="margin-top:26px"><h2>المكان وطريقة الحساب</h2></div>
     <div class="setting-card">
       <div class="setting-row col">
@@ -185,7 +196,7 @@
 
 <!-- السبحة -->
 <main id="view-tasbih" class="view hidden">
-  <header class="page-head"><h2>السبحة</h2></header>
+  <header class="page-head"><h2 data-i18n="tasbihTitle">السبحة</h2></header>
   <div class="tasbih-wrap">
     <div class="tasbih-names" id="tasbih-names"></div>
     <div class="tasbih-circle" id="tasbih-circle" role="button" tabindex="0" aria-label="المس للتسبيح">
@@ -207,7 +218,7 @@
 
 <!-- الإعدادات -->
 <main id="view-settings" class="view hidden">
-  <header class="page-head"><h2>الإعدادات</h2></header>
+  <header class="page-head"><h2 data-i18n="settingsTitle">الإعدادات</h2></header>
   <section class="section">
     <div class="setting-card">
       <div class="setting-row">
@@ -228,7 +239,17 @@
         <button class="switch" id="set-vibrate" role="switch" aria-label="الاهتزاز"><span></span></button>
       </div>
     </div>
-    <div class="section-head" style="margin-top:26px"><h2>التنبيهات</h2></div>
+    <div class="setting-card" style="margin-top:16px">
+      <div class="setting-row col">
+        <div class="setting-name" data-i18n="language">لغة الواجهة</div>
+        <select id="set-language">
+          <option value="ar">العربية</option>
+          <option value="en">English (interface)</option>
+        </select>
+        <div class="muted small">نصوص الأذكار عربية دائمًا، والترجمة للواجهة فقط وتتوسع تدريجيًا</div>
+      </div>
+    </div>
+    <div class="section-head" style="margin-top:26px"><h2 data-i18n="reminders">التنبيهات</h2></div>
     <div class="setting-card" id="reminders-card"></div>
     <div class="note-box" id="reminders-note"></div>
     <p class="muted small center" id="about-line"></p>
@@ -240,6 +261,7 @@
 
 <script src="js/data.js"></script>
 <script src="js/logic.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/native.js"></script>
 <script src="js/app.js"></script>
 </body>

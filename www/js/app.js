@@ -2,18 +2,18 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.4.0';
+  var VERSION = '0.5.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
     try { var v = localStorage.getItem('hisn.' + key); return v ? JSON.parse(v) : fallback; }
-    catch (e) { return fallback; }
+    catch { return fallback; }
   }
   function save(key, value) {
-    try { localStorage.setItem('hisn.' + key, JSON.stringify(value)); } catch (e) {}
+    try { localStorage.setItem('hisn.' + key, JSON.stringify(value)); } catch {}
   }
 
-  var settings = Object.assign({ dark: false, fontSize: 32, vibrate: true, diacritics: true }, load('settings', {}));
+  var settings = Object.assign({ dark: false, fontSize: 32, vibrate: true, diacritics: true, language: 'ar' }, load('settings', {}));
   // تقدم كل باب: { [setKey]: {index, count, day} } — يُصفَّر لو من يوم فات
   var progress = load('progress', {});
   var doneSets = load('doneSets', {}); // { 'YYYY-MM-DD': [setKey,...] }
@@ -84,16 +84,13 @@
   /* ---------- التنقل ---------- */
   var currentView = 'home';
   var NAV = [
-    { id: 'home', label: 'الرئيسية', icon: 'home' },
-    { id: 'search', label: 'البحث', icon: 'search' },
-    { id: 'favorites', label: 'المفضلة', icon: 'star' },
-    { id: 'prayer', label: 'الصلاة', icon: 'mosque' },
-    { id: 'tasbih', label: 'السبحة', icon: 'beads' },
-    { id: 'settings', label: 'الإعدادات', icon: 'settings' }
-  ];
+    { id: 'home', icon: 'home' }, { id: 'search', icon: 'search' },
+    { id: 'favorites', icon: 'star' }, { id: 'prayer', icon: 'mosque' },
+    { id: 'tasbih', icon: 'beads' }, { id: 'settings', icon: 'settings' }
+  ]; // التسميات من i18n.js: nav_<id>
   function renderNav() {
     $('bottom-nav').innerHTML = NAV.map(function (n) {
-      return '<button class="nav-item' + (currentView === n.id ? ' active' : '') + '" data-view="' + n.id + '">' + ICONS[n.icon] + '<span>' + n.label + '</span></button>';
+      return '<button class="nav-item' + (currentView === n.id ? ' active' : '') + '" data-view="' + n.id + '">' + ICONS[n.icon] + '<span>' + window.HisnI18n.t('nav_' + n.id) + '</span></button>';
     }).join('');
     Array.prototype.forEach.call($('bottom-nav').children, function (btn) {
       btn.addEventListener('click', function () { showView(btn.dataset.view); });
@@ -121,7 +118,7 @@
     var now = new Date();
     try {
       $('hero-date').innerHTML = '<bdi>' + new Intl.DateTimeFormat('ar-EG-u-ca-islamic-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now) + '</bdi>  •  <bdi>' + new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' }).format(now) + '</bdi>';
-    } catch (e) { $('hero-date').textContent = ''; }
+    } catch { $('hero-date').textContent = ''; }
 
     var wirdKey = L.wirdForHour(now.getHours());
     var wird = setByKey(wirdKey);
@@ -338,7 +335,7 @@
   ];
   function timesFor(date) {
     var m = METHODS[prayerCfg.method] || METHODS.egypt;
-    return L.prayerTimes(date, prayerCfg.lat, prayerCfg.lng, prayerCfg.tz != null ? prayerCfg.tz : -date.getTimezoneOffset() / 60,
+    return L.prayerTimes(date, prayerCfg.lat, prayerCfg.lng, prayerCfg.tz !== null && prayerCfg.tz !== undefined ? prayerCfg.tz : -date.getTimezoneOffset() / 60,
       { fajr: m.fajr, isha: m.isha, asrFactor: prayerCfg.asrFactor });
   }
   function nextPrayerInfo() {
@@ -381,6 +378,7 @@
     $('prayer-asr').value = String(prayerCfg.asrFactor);
     $('prayer-before').value = String(prayerCfg.beforeMinutes);
     $('prayer-adhan-on').classList.toggle('on', prayerCfg.adhanOn);
+    renderQibla();
     clearInterval(prayerTimer);
     prayerTimer = setInterval(function () {
       if (currentView !== 'prayer') { clearInterval(prayerTimer); return; }
@@ -413,6 +411,49 @@
     save('prayer', prayerCfg);
     renderPrayer();
     applyReminders();
+  }
+
+  /* ---------- القبلة ---------- */
+  var qiblaHeading = null, qiblaBuzzed = false;
+  function renderQibla() {
+    var bearing = L.qiblaBearing(prayerCfg.lat, prayerCfg.lng);
+    var dist = Math.round(L.distanceKm(prayerCfg.lat, prayerCfg.lng));
+    var rotate = qiblaHeading === null ? bearing : bearing - qiblaHeading;
+    $('qibla-needle').style.transform = 'rotate(' + rotate + 'deg)';
+    var aligned = qiblaHeading !== null && L.angleDiff(bearing, qiblaHeading) <= 3;
+    $('qibla-info').innerHTML = 'القبلة من <b>' + esc(prayerCfg.city) + '</b> على اتجاه <b>' +
+      Math.round(bearing) + '°</b> من الشمال، والمسافة لمكة <b>' + dist.toLocaleString('ar-EG-u-nu-latn') + ' كم</b>' +
+      (qiblaHeading === null ? '<br><span class="muted">البوصلة لسه ما اشتغلتش، السهم مرسوم على الاتجاه من الشمال</span>'
+        : aligned ? '<br><b>انت واقف للقبلة دلوقتي</b>' : '<br><span class="muted">لف لحد ما السهم يثبت لفوق</span>');
+    if (aligned && !qiblaBuzzed) { buzz('complete'); qiblaBuzzed = true; }
+    if (!aligned) qiblaBuzzed = false;
+  }
+  function startCompass() {
+    function listen() {
+      window.addEventListener('deviceorientationabsolute', onOrient, true);
+      window.addEventListener('deviceorientation', onOrient, true);
+      $('qibla-start').textContent = 'البوصلة شغالة';
+    }
+    function onOrient(e) {
+      var heading = null;
+      if (typeof e.webkitCompassHeading === 'number') heading = e.webkitCompassHeading;
+      else if (e.alpha !== null && e.alpha !== undefined) heading = 360 - e.alpha;
+      if (heading !== null && currentView === 'prayer') {
+        qiblaHeading = heading;
+        renderQibla();
+      }
+    }
+    if (typeof DeviceOrientationEvent !== 'undefined' &&
+        typeof DeviceOrientationEvent.requestPermission === 'function') {
+      DeviceOrientationEvent.requestPermission().then(function (res) {
+        if (res === 'granted') listen();
+        else toast('إذن البوصلة اترفض');
+      }).catch(function () { toast('تعذّر تشغيل البوصلة'); });
+    } else if (typeof DeviceOrientationEvent !== 'undefined') {
+      listen();
+    } else {
+      toast('البوصلة غير متاحة في المتصفح ده، هتشتغل على التليفون');
+    }
   }
 
   /* ---------- المتابعة والسبحة ---------- */
@@ -554,6 +595,7 @@
     $('prayer-asr').addEventListener('change', function (e) { prayerCfg.asrFactor = +e.target.value; savePrayerCfg(); });
     $('prayer-before').addEventListener('change', function (e) { prayerCfg.beforeMinutes = +e.target.value; savePrayerCfg(); });
     $('prayer-adhan-on').addEventListener('click', function () { prayerCfg.adhanOn = !prayerCfg.adhanOn; savePrayerCfg(); });
+    $('qibla-start').addEventListener('click', startCompass);
     renderReminders();
         applyReminders();
       });
@@ -581,6 +623,8 @@
     $('set-diacritics').setAttribute('aria-checked', settings.diacritics);
     $('set-vibrate').setAttribute('aria-checked', settings.vibrate);
     $('set-font').value = settings.fontSize;
+    $('set-language').value = settings.language || 'ar';
+    window.HisnI18n.setLanguage(settings.language || 'ar');
     $('font-preview').style.fontSize = settings.fontSize + 'px';
   }
   function updateSettings(patch) {
@@ -600,6 +644,7 @@
     $('set-dark').addEventListener('click', function () { updateSettings({ dark: !settings.dark }); });
     $('set-vibrate').addEventListener('click', function () { updateSettings({ vibrate: !settings.vibrate }); });
     $('set-diacritics').addEventListener('click', function () { updateSettings({ diacritics: !settings.diacritics }); });
+    $('set-language').addEventListener('change', function (e) { updateSettings({ language: e.target.value }); renderNav(); });
     $('search-icon').innerHTML = ICONS.search;
     $('search-input').addEventListener('input', function (e) { renderSearch(e.target.value); });
     renderSearch('');

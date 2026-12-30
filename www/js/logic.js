@@ -166,8 +166,8 @@
   }
   function prayerTimes(date, lat, lng, tzOffsetHours, method) {
     method = method || {};
-    var fajrAngle = method.fajr != null ? method.fajr : 19.5;
-    var ishaAngle = method.isha != null ? method.isha : 17.5;
+    var fajrAngle = method.fajr !== null && method.fajr !== undefined ? method.fajr : 19.5;
+    var ishaAngle = method.isha !== null && method.isha !== undefined ? method.isha : 17.5;
     var asrFactor = method.asrFactor || 1;
     var jd = julianDay(date.getFullYear(), date.getMonth() + 1, date.getDate()) - lng / 360;
     function midDay(t) {
@@ -220,7 +220,31 @@
     return h12 + ':' + String(m).padStart(2, '0') + ' ' + suffix;
   }
 
+  // اتجاه القبلة والمسافة للكعبة (21.4225, 39.8262)
+  var KAABA = { lat: 21.4225, lng: 39.8262 };
+  function qiblaBearing(lat, lng) {
+    var dLng = (KAABA.lng - lng) * D2R;
+    var y = Math.sin(dLng);
+    var x = Math.cos(lat * D2R) * Math.tan(KAABA.lat * D2R) - Math.sin(lat * D2R) * Math.cos(dLng);
+    return fixAngle(Math.atan2(y, x) / D2R);
+  }
+  function distanceKm(lat, lng) {
+    var R = 6371;
+    var dLat = (KAABA.lat - lat) * D2R, dLng = (KAABA.lng - lng) * D2R;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat * D2R) * Math.cos(KAABA.lat * D2R) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+  // أصغر فرق زاوي بين اتجاهين
+  function angleDiff(a, b) {
+    var d = Math.abs(fixAngle(a) - fixAngle(b)) % 360;
+    return d > 180 ? 360 - d : d;
+  }
+
   return {
+    qiblaBearing: qiblaBearing,
+    distanceKm: distanceKm,
+    angleDiff: angleDiff,
     prayerTimes: prayerTimes,
     nextPrayer: nextPrayer,
     formatTime: formatTime,

@@ -13,7 +13,7 @@
         if (pattern === 'complete') haptics.notification({ type: 'SUCCESS' });
         else haptics.impact({ style: 'LIGHT' });
         return;
-      } catch (e) { /* نكمل للبديل */ }
+      } catch { /* نكمل للبديل */ }
     }
     if (navigator.vibrate) navigator.vibrate(pattern === 'complete' ? [30, 60, 30] : 18);
   }
@@ -31,7 +31,7 @@
       var ta = document.createElement('textarea');
       ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
       document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); resolve(); } catch (e) { reject(e); }
+      try { document.execCommand("copy"); resolve(); } catch (e) { reject(e); }
       document.body.removeChild(ta);
     });
   }

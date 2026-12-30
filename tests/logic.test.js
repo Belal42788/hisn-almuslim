@@ -135,3 +135,12 @@ test('الصلاة الجاية والعد التنازلي', () => {
   assert.strictEqual(L.formatTime(5.3), '5:18 ص');
   assert.strictEqual(L.formatTime(17.08), '5:05 م');
 });
+
+test('اتجاه القبلة والمسافة من القاهرة', () => {
+  const b = L.qiblaBearing(30.0444, 31.2357);
+  assert.ok(b > 135 && b < 140, 'bearing ' + b); // القاهرة: حوالي 136 درجة (جنوب شرقي)
+  const d = L.distanceKm(30.0444, 31.2357);
+  assert.ok(d > 1250 && d < 1350, 'distance ' + d);
+  assert.strictEqual(L.angleDiff(350, 10), 20);
+  assert.strictEqual(L.angleDiff(136, 136), 0);
+});
