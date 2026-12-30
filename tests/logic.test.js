@@ -1,13 +1,22 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
 const L = require('../www/js/logic.js');
-const data = require('../data/hisn-al-muslim-modified.json');
+// البيانات كما تصل التطبيق فعلًا (ناتج tools/build-data.js)
+const fs = require('fs');
+const path = require('path');
+const window = {};
+eval(fs.readFileSync(path.join(__dirname, '../www/js/data.js'), 'utf8'));
+const data = window.HISN_DATA;
 
-test('البيانات: أبواب وأذكار وكل ذكر له تكرار ومصدر', () => {
-  assert.strictEqual(data.sets.length, 35);
+test('البيانات: الكتاب كاملًا وكل ذكر له تكرار ومصدر', () => {
+  assert.strictEqual(data.sets.length, 133);
   const total = data.sets.reduce((a, s) => a + s.items.length, 0);
-  assert.strictEqual(total, 238);
-  assert.strictEqual(data.item_count, 238);
+  assert.strictEqual(total, 302);
+  const keys = new Set(data.sets.map(s => s.key));
+  assert.strictEqual(keys.size, 133, 'مفاتيح أبواب مكررة');
+  for (const k of ['morning', 'evening', 'sleep', 'waking', 'after_prayer']) {
+    assert.ok(keys.has(k), 'باب أساسي ناقص: ' + k);
+  }
   for (const s of data.sets) {
     assert.ok(s.title_ar && s.key, 'باب بلا عنوان أو مفتاح');
     assert.ok(s.items.length > 0, 'باب فارغ: ' + s.key);
@@ -19,14 +28,17 @@ test('البيانات: أبواب وأذكار وكل ذكر له تكرار و
   }
 });
 
-test('أذكار الصباح والمساء موجودة وتبدأ بالنص المعروف', () => {
+test('أذكار الصباح والمساء كاملة بالنص المعروف', () => {
   const morning = data.sets.find(s => s.key === 'morning');
   const evening = data.sets.find(s => s.key === 'evening');
-  assert.strictEqual(morning.items.length, 20);
-  assert.strictEqual(evening.items.length, 19);
-  assert.ok(L.normalizeArabic(morning.items[0].arabic).startsWith('اصبحنا واصبح الملك لله'));
-  assert.ok(L.normalizeArabic(evening.items[0].arabic).startsWith('امسينا وامسى الملك لله'.replace('ى', 'ي')));
+  assert.strictEqual(morning.items.length, 24);
+  assert.strictEqual(evening.items.length, 22);
+  assert.ok(morning.items.some(i => L.normalizeArabic(i.arabic).startsWith('اصبحنا واصبح الملك لله')));
+  assert.ok(evening.items.some(i => L.normalizeArabic(i.arabic).startsWith('امسينا وامسي الملك لله')));
   assert.ok(morning.items.some(i => i.repeat === 100));
+  // أبواب كانت ناقصة قبل اكتمال الكتاب
+  assert.ok(data.sets.some(s => s.title_ar.includes('الاستخارة')));
+  assert.ok(data.sets.some(s => s.title_ar.includes('عرفة')));
 });
 
 test('إزالة التشكيل والتطبيع', () => {

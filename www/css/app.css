@@ -409,3 +409,36 @@ html[data-theme="dark"] .hijri-day.white{color:var(--gold-soft)}
 .hijri-day.today.white{background:var(--accent);color:var(--on-accent)}
 .hijri-day i{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:var(--gold)}
 .fasting-next{margin-top:12px;font-size:15.5px;line-height:2}
+
+/* ============================================================
+   v0.7.0 — إصلاح تداخلات راجعتها السكرين شوتس:
+   ١) شريط التنقل كان شفافًا فتظهر الكروت من وراه مقصوصة.
+   ٢) عناوين الشاشات وباب الذكر كانت فوق قوس النقش فلا تُقرأ.
+   ============================================================ */
+.view{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+.bottom-nav{background:#fffaf0;box-shadow:0 14px 36px rgba(60,44,10,.28)}
+html[data-theme="dark"] .bottom-nav{background:#082a21}
+.section-head{padding-inline:6px}
+.section-head h2,.page-head h2{line-height:1.7;padding-inline:4px}
+.page-head{
+  margin-top:calc(64px + env(safe-area-inset-top));
+  padding:10px 18px 14px;
+  background:rgba(255,250,236,.94);
+  border:1px solid var(--line);border-radius:22px;
+  box-shadow:0 4px 16px rgba(84,62,20,.10), inset 0 0 0 3px rgba(233,217,174,.20);
+}
+html[data-theme="dark"] .page-head{background:rgba(8,42,33,.94)}
+.reader-top{
+  margin-top:calc(58px + env(safe-area-inset-top));
+  padding:12px 16px;
+  background:rgba(255,250,236,.94);
+  border:1px solid var(--line);border-radius:22px;
+  box-shadow:0 4px 16px rgba(84,62,20,.10), inset 0 0 0 3px rgba(233,217,174,.20);
+}
+html[data-theme="dark"] .reader-top{background:rgba(8,42,33,.94)}
+.reader-head-text h2{line-height:1.6;padding-inline:4px}
+.reader-head-text span{display:block;color:var(--muted)}
+.reader-top{gap:8px}
+.reader-top .icon-btn{width:40px;height:40px;border-radius:12px}
+.reader-head-text h2{font-size:22px;white-space:normal;overflow:visible;text-overflow:clip}
+.reader-head-text span{white-space:nowrap;font-size:12.5px}

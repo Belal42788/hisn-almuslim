@@ -38,7 +38,7 @@ function findChrome() {
     await page.waitForTimeout(400);
     await shot('02-reader-morning');
     // ذكر قصير بعدّاد ١٠٠
-    await page.evaluate(() => window.HisnApp.openReader('morning', 14));
+    await page.evaluate(() => window.HisnApp.openReader('morning', 17));
     for (let i = 0; i < 33; i++) await page.evaluate(() => window.HisnApp.tapDhikr());
     await page.waitForTimeout(300);
     await shot('03-reader-counter');
