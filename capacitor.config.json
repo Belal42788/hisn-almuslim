@@ -1,0 +1,10 @@
+{
+  "appId": "com.belal.hisnalmuslim",
+  "appName": "حصن المسلم",
+  "webDir": "www",
+  "backgroundColor": "#0e3b2e",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_icon", "iconColor": "#0e3b2e" }
+  }
+}

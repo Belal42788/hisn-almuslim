@@ -1,0 +1,76 @@
+/* جسر Capacitor: يستخدم الإضافات الأصلية داخل تطبيق الأندرويد، وبدائل الويب في المتصفح */
+(function () {
+  'use strict';
+  function plugin(name) {
+    return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[name]) || null;
+  }
+  var isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+
+  function vibrate(pattern) {
+    var haptics = plugin('Haptics');
+    if (haptics) {
+      try {
+        if (pattern === 'complete') haptics.notification({ type: 'SUCCESS' });
+        else haptics.impact({ style: 'LIGHT' });
+        return;
+      } catch (e) { /* نكمل للبديل */ }
+    }
+    if (navigator.vibrate) navigator.vibrate(pattern === 'complete' ? [30, 60, 30] : 18);
+  }
+
+  function shareText(title, text) {
+    var share = plugin('Share');
+    if (share) return share.share({ title: title, text: text, dialogTitle: title });
+    if (navigator.share) return navigator.share({ title: title, text: text });
+    return Promise.reject(new Error('share-unavailable'));
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); resolve(); } catch (e) { reject(e); }
+      document.body.removeChild(ta);
+    });
+  }
+
+  /*
+   * جدولة تنبيهات يومية متكررة.
+   * items: [{id, title, body, hour, minute}]
+   * داخل الأندرويد: LocalNotifications. في الويب: لا جدولة حقيقية والتنبيه يعمل
+   * فقط والتطبيق مفتوح (يُعلَن ذلك للمستخدم صراحة في الواجهة).
+   */
+  function scheduleDaily(items) {
+    var ln = plugin('LocalNotifications');
+    if (!ln) return Promise.resolve({ native: false, scheduled: 0 });
+    return ln.requestPermissions().then(function (perm) {
+      if (perm.display !== 'granted') return { native: true, scheduled: 0, denied: true };
+      return ln.getPending().then(function (pending) {
+        var cancel = pending.notifications.length
+          ? ln.cancel({ notifications: pending.notifications.map(function (n) { return { id: n.id }; }) })
+          : Promise.resolve();
+        return cancel.then(function () {
+          if (!items.length) return { native: true, scheduled: 0 };
+          return ln.schedule({
+            notifications: items.map(function (it) {
+              return {
+                id: it.id, title: it.title, body: it.body,
+                schedule: { on: { hour: it.hour, minute: it.minute }, allowWhileIdle: true }
+              };
+            })
+          }).then(function () { return { native: true, scheduled: items.length }; });
+        });
+      });
+    });
+  }
+
+  window.HisnNative = {
+    isNative: isNative,
+    vibrate: vibrate,
+    shareText: shareText,
+    copyText: copyText,
+    scheduleDaily: scheduleDaily
+  };
+})();

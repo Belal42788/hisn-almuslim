@@ -1,0 +1,111 @@
+const { test } = require('node:test');
+const assert = require('node:assert');
+const L = require('../www/js/logic.js');
+const data = require('../data/hisn-al-muslim-modified.json');
+
+test('البيانات: أبواب وأذكار وكل ذكر له تكرار ومصدر', () => {
+  assert.strictEqual(data.sets.length, 35);
+  const total = data.sets.reduce((a, s) => a + s.items.length, 0);
+  assert.strictEqual(total, 238);
+  assert.strictEqual(data.item_count, 238);
+  for (const s of data.sets) {
+    assert.ok(s.title_ar && s.key, 'باب بلا عنوان أو مفتاح');
+    assert.ok(s.items.length > 0, 'باب فارغ: ' + s.key);
+    for (const i of s.items) {
+      assert.ok(i.arabic.length > 3, 'نص قصير');
+      assert.ok(Number.isInteger(i.repeat) && i.repeat >= 1, 'تكرار غير صالح');
+      assert.ok(i.source_ar, 'ذكر بلا مصدر');
+    }
+  }
+});
+
+test('أذكار الصباح والمساء موجودة وتبدأ بالنص المعروف', () => {
+  const morning = data.sets.find(s => s.key === 'morning');
+  const evening = data.sets.find(s => s.key === 'evening');
+  assert.strictEqual(morning.items.length, 20);
+  assert.strictEqual(evening.items.length, 19);
+  assert.ok(L.normalizeArabic(morning.items[0].arabic).startsWith('اصبحنا واصبح الملك لله'));
+  assert.ok(L.normalizeArabic(evening.items[0].arabic).startsWith('امسينا وامسى الملك لله'.replace('ى', 'ي')));
+  assert.ok(morning.items.some(i => i.repeat === 100));
+});
+
+test('إزالة التشكيل والتطبيع', () => {
+  assert.strictEqual(L.stripDiacritics('سُبْحَانَ اللَّهِ'), 'سبحان الله');
+  assert.strictEqual(L.normalizeArabic('أَصْبَحْنَا'), 'اصبحنا');
+  assert.strictEqual(L.normalizeArabic('الصلاة'), 'الصلاه');
+});
+
+test('البحث يتجاهل التشكيل والهمزات', () => {
+  const sets = data.sets;
+  const r1 = L.searchAdhkar(sets, 'سبحان الله وبحمده');
+  assert.ok(r1.length >= 2, 'نتائج سبحان الله: ' + r1.length);
+  const r2 = L.searchAdhkar(sets, 'استغفر الله');
+  assert.ok(r2.length >= 1);
+  const r3 = L.searchAdhkar(sets, 'كلام غير موجود ابدا xyz');
+  assert.strictEqual(r3.length, 0);
+  assert.deepStrictEqual(L.searchAdhkar(sets, '   '), []);
+});
+
+test('ورد الوقت', () => {
+  assert.strictEqual(L.wirdForHour(5), 'morning');
+  assert.strictEqual(L.wirdForHour(13), 'morning');
+  assert.strictEqual(L.wirdForHour(16), 'evening');
+  assert.strictEqual(L.wirdForHour(23), 'evening');
+  assert.strictEqual(L.wirdForHour(2), 'evening');
+});
+
+test('العدّاد: انتقال تلقائي وإتمام الباب', () => {
+  const items = [{ repeat: 3 }, { repeat: 1 }, { repeat: 2 }];
+  let s = { index: 0, count: 0 };
+  let r = L.tapCounter(items, s); s = r.state;
+  assert.deepStrictEqual(s, { index: 0, count: 1 }); assert.strictEqual(r.completedItem, false);
+  r = L.tapCounter(items, s); s = r.state;
+  r = L.tapCounter(items, s); s = r.state;
+  assert.deepStrictEqual(s, { index: 1, count: 0 }); assert.strictEqual(r.completedItem, true);
+  r = L.tapCounter(items, s); s = r.state;
+  assert.deepStrictEqual(s, { index: 2, count: 0 });
+  r = L.tapCounter(items, s); s = r.state;
+  r = L.tapCounter(items, s); s = r.state;
+  assert.strictEqual(r.finishedSet, true);
+  assert.strictEqual(L.setProgress(items, s), 1);
+  assert.strictEqual(L.setProgress(items, { index: 0, count: 0 }), 0);
+  assert.ok(Math.abs(L.setProgress(items, { index: 1, count: 0 }) - 0.5) < 1e-9);
+});
+
+test('سلسلة المداومة', () => {
+  const today = new Date(2026, 11, 30, 12);
+  assert.strictEqual(L.computeStreak(['2026-12-30', '2026-12-29', '2026-12-28'], today), 3);
+  assert.strictEqual(L.computeStreak(['2026-12-29', '2026-12-28'], today), 2); // اليوم لسه ما خلصش
+  assert.strictEqual(L.computeStreak(['2026-12-27'], today), 0);
+  assert.strictEqual(L.computeStreak([], today), 0);
+});
+
+test('السبحة: هدف ودورات وعد مفتوح', () => {
+  let s = { count: 0, cycles: 0, target: 3, total: 0 };
+  let r;
+  for (let i = 0; i < 3; i++) { r = L.tapTasbih(s); s = r.state; }
+  assert.strictEqual(r.reachedTarget, true);
+  assert.deepStrictEqual(s, { count: 0, cycles: 1, target: 3, total: 3 });
+  let open = { count: 0, cycles: 0, target: 0, total: 0 };
+  for (let i = 0; i < 5; i++) { r = L.tapTasbih(open); open = r.state; }
+  assert.strictEqual(open.count, 5);
+  assert.strictEqual(r.reachedTarget, false);
+});
+
+test('جدول الصلاة على النبي مع ساعات الهدوء', () => {
+  const s = L.salawatSchedule({ intervalMinutes: 60, quietStart: 23, quietEnd: 6 });
+  assert.strictEqual(s.length, 17); // ٦ صباحًا حتى ١٠ مساءً
+  assert.deepStrictEqual(s[0], { hour: 6, minute: 0 });
+  assert.deepStrictEqual(s[s.length - 1], { hour: 22, minute: 0 });
+  const half = L.salawatSchedule({ intervalMinutes: 30, quietStart: 0, quietEnd: 0 });
+  assert.strictEqual(half.length, 48);
+  assert.strictEqual(L.inQuietHours(2, 23, 6), true);
+  assert.strictEqual(L.inQuietHours(12, 23, 6), false);
+  assert.strictEqual(L.inQuietHours(13, 12, 14), true);
+});
+
+test('تحليل الوقت', () => {
+  assert.deepStrictEqual(L.parseTime('05:30'), { hour: 5, minute: 30 });
+  assert.strictEqual(L.parseTime('25:00'), null);
+  assert.strictEqual(L.parseTime(''), null);
+});

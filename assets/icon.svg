@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0e3b2e"/>
+  <rect x="26" y="26" width="460" height="460" rx="92" fill="none" stroke="#cfa14a" stroke-width="6" opacity="0.65"/>
+  <text x="256" y="300" text-anchor="middle" font-family="Amiri, serif" font-size="150" font-weight="700" fill="#f7f2e4">حصن</text>
+  <text x="256" y="392" text-anchor="middle" font-family="Amiri, serif" font-size="86" fill="#e9d9ae">المسلم</text>
+</svg>
