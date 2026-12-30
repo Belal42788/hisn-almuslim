@@ -83,6 +83,48 @@
   </div>
 </main>
 
+<!-- البحث -->
+<main id="view-search" class="view hidden">
+  <header class="page-head"><h2>البحث في الأذكار</h2></header>
+  <section class="section">
+    <div class="search-box">
+      <span class="s-icon" id="search-icon"></span>
+      <input type="text" id="search-input" placeholder="ابحث بكلمة من الذكر، من غير تشكيل" autocomplete="off">
+    </div>
+    <div id="search-results"></div>
+  </section>
+</main>
+
+<!-- المفضلة وأذكاري -->
+<main id="view-favorites" class="view hidden">
+  <header class="page-head"><h2>المفضلة وأذكاري</h2></header>
+  <section class="section">
+    <div class="section-head"><h2>أذكاري الخاصة</h2></div>
+    <div id="custom-list"></div>
+    <form class="form-card" id="custom-form">
+      <div>
+        <label for="custom-title">عنوان الذكر</label>
+        <input type="text" id="custom-title" placeholder="مثال: دعاء لأمي" required>
+      </div>
+      <div>
+        <label for="custom-text">نص الذكر أو الدعاء</label>
+        <textarea id="custom-text" placeholder="اكتب النص هنا" required></textarea>
+      </div>
+      <div class="row-2">
+        <div>
+          <label for="custom-repeat">عدد التكرار</label>
+          <input type="number" id="custom-repeat" value="1" min="1" max="1000">
+        </div>
+        <div style="display:flex;align-items:flex-end">
+          <button type="submit" class="btn primary" style="width:100%">إضافة الذكر</button>
+        </div>
+      </div>
+    </form>
+    <div class="section-head" style="margin-top:28px"><h2>المفضلة</h2><span class="muted" id="fav-count"></span></div>
+    <div id="fav-list"></div>
+  </section>
+</main>
+
 <!-- الإعدادات -->
 <main id="view-settings" class="view hidden">
   <header class="page-head"><h2>الإعدادات</h2></header>
@@ -96,6 +138,10 @@
         <div class="setting-name">حجم خط الذكر</div>
         <input type="range" id="set-font" min="24" max="44" step="1">
         <p class="font-preview" id="font-preview">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</p>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-name">التشكيل</div><div class="muted small">إظهار علامات الضبط على نص الذكر</div></div>
+        <button class="switch" id="set-diacritics" role="switch" aria-label="التشكيل"><span></span></button>
       </div>
       <div class="setting-row">
         <div><div class="setting-name">اهتزاز خفيف</div><div class="muted small">عند كل عدّة وعند إتمام الذكر</div></div>
