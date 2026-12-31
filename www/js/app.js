@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.8.0';
+  var VERSION = '0.9.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -304,10 +304,36 @@
     $('dhikr-text').style.fontSize = Math.min(settings.fontSize, fit) + 'px';
     $('dhikr-source').textContent = item.source_ar || '';
     $('dhikr-source').style.display = item.source_ar ? '' : 'none';
+    renderExplain(item);
     $('counter-num').textContent = arNum(state.count);
     $('counter-of').textContent = item.repeat === 1 ? 'مرة واحدة' : 'من ' + arNum(item.repeat) + ' مرات';
     $('btn-prev').disabled = state.index === 0;
     $('btn-next').disabled = state.index >= set.items.length - 1;
+  }
+
+  /* شرح مبسط قابل للطي تحت الذكر — البيانات في explain.js،
+     وبيظهر بس للأذكار اللي شرحها مكتوب (الأبواب الأساسية حاليًا،
+     وباقي الكتاب يتزود في explain.js من غير تغيير هنا).
+     المفضلة توصل لشرح ذكرها الأصلي عن طريق refSet/refIndex. */
+  function renderExplain(item) {
+    var box = $('explain-box');
+    var refSet = item.refSet || (reader.set.key.indexOf('__') === 0 ? null : reader.set.key);
+    var refIndex = typeof item.refIndex === 'number' ? item.refIndex : reader.state.index;
+    var text = refSet && window.HisnExplain ? window.HisnExplain.getExplanation(refSet, refIndex) : null;
+    if (!text) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    var open = !!settings.explainOpen;
+    box.classList.remove('hidden');
+    box.innerHTML =
+      '<button class="explain-toggle" id="explain-toggle" aria-expanded="' + open + '">' +
+      esc(window.HisnI18n.t('explainTitle')) + '</button>' +
+      '<div class="explain-body' + (open ? '' : ' hidden') + '">' + esc(text) +
+      '<span class="ex-src">' + esc(window.HisnI18n.t('explainNote')) + '</span></div>';
+    // الضغط على الشرح أو زراره ما يعدّش الذكر
+    box.onclick = function (e) { e.stopPropagation(); };
+    $('explain-toggle').addEventListener('click', function () {
+      updateSettings({ explainOpen: !settings.explainOpen });
+      renderExplain(item);
+    });
   }
 
   function renderReaderActions(item) {
@@ -323,7 +349,7 @@
       window.HisnNative.copyText(item.arabic).then(function () { toast('نُسخ الذكر'); }, function () { toast('تعذّر النسخ'); });
     });
     $('act-share').addEventListener('click', function () {
-      var text = item.arabic + (item.source_ar ? '\n\n' + item.source_ar : '') + '\n\nمن تطبيق حِصني';
+      var text = item.arabic + (item.source_ar ? '\n\n' + item.source_ar : '') + '\n\nمن تطبيق حِصْني';
       window.HisnNative.shareText(reader.set.title_ar, text).catch(function () {
         window.HisnNative.copyText(text).then(function () { toast('المشاركة غير متاحة هنا، نُسخ النص بدلًا منها'); });
       });
@@ -604,7 +630,7 @@
 
   /* ---------- التنبيهات ---------- */
   var REMINDER_DEFS = [
-    { key: 'morning', name: 'أذكار الصباح', body: 'حان وقت أذكار الصباح، ابدأ يومك مع حِصني' },
+    { key: 'morning', name: 'أذكار الصباح', body: 'حان وقت أذكار الصباح، ابدأ يومك مع حِصْني' },
     { key: 'evening', name: 'أذكار المساء', body: 'حان وقت أذكار المساء' },
     { key: 'sleep', name: 'أذكار النوم', body: 'قبل ما تنام، أذكار النوم في انتظارك' },
     { key: 'waking', name: 'أذكار الاستيقاظ', body: 'الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور' }
@@ -709,7 +735,7 @@
     $('btn-back').innerHTML = ICONS.back;
     $('btn-prev').innerHTML = ICONS.prev;
     $('btn-next').innerHTML = ICONS.next;
-    $('about-line').textContent = 'حِصني — نسخة بلال الخاصة  •  إصدار ' + arNum(VERSION) + '  •  يعمل دون إنترنت';
+    $('about-line').textContent = 'حِصْني — نسخة بلال الخاصة  •  إصدار ' + arNum(VERSION) + '  •  يعمل دون إنترنت';
 
     $('btn-theme').addEventListener('click', function () { updateSettings({ dark: !settings.dark }); });
     $('set-dark').addEventListener('click', function () { updateSettings({ dark: !settings.dark }); });
