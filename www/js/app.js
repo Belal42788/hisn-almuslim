@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.15.0';
+  var VERSION = '0.16.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
