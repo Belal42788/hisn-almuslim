@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.32.0';
+  var VERSION = '0.33.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -34,7 +34,7 @@
   var reminders = Object.assign({
     morning: { on: true, time: '06:00' }, evening: { on: true, time: '17:00' },
     sleep: { on: false, time: '22:30' }, waking: { on: false, time: '05:30' },
-    salawat: { on: false, interval: 60, quietStart: '23:00', quietEnd: '06:00' },
+    salawat: { on: false, interval: 60, quietStart: '23:00', quietEnd: '06:00', mode: 'both', sound: 'chime' },
     fasting: { on: true }, friday: { on: true }, hadith: { on: false, time: '07:00' }
   }, load('reminders', {}));
 
@@ -1138,7 +1138,9 @@
         intervalMinutes: reminders.salawat.interval,
         quietStart: qs ? qs.hour : 23, quietEnd: qe ? qe.hour : 6
       }).forEach(function (slot, i) {
-        items.push({ id: 200 + i, title: 'صلِّ على محمد', body: 'اللهم صلِّ وسلم على نبينا محمد', hour: slot.hour, minute: slot.minute, channelId: 'hisn_chime', extra: { target: 'tasbih' } });
+        var phrase = L.periodicPhrase(i, reminders.salawat.mode || 'both');
+        items.push({ id: 200 + i, title: phrase.title, body: phrase.body, hour: slot.hour, minute: slot.minute,
+          channelId: reminders.salawat.sound === 'silent' ? 'hisn_quiet' : 'hisn_chime', extra: { target: 'tasbih' } });
       });
     }
     return items;
@@ -1200,15 +1202,26 @@
         return '<option value="' + v + '"' + (v === (prayerCfg.missedMinutes || 30) ? ' selected' : '') + '>' + v + ' دقيقة</option>';
       }).join('') + '</select></div>';
     var sal = reminders.salawat;
-    html += '<div class="rem-group">الصلاة على النبي</div>' +
-      '<div class="reminder-row"><div class="grow"><div class="setting-name">تذكير الصلاة على النبي</div>' +
+    html += '<div class="rem-group">تذكير دوري بالذكر</div>' +
+      '<div class="reminder-row"><div class="grow"><div class="setting-name">صلِّ على النبي / اذكر الله</div>' +
       '<div class="muted small">تذكير دوري، وساعات الهدوء من ' + sal.quietStart + ' إلى ' + sal.quietEnd + '</div></div>' +
-      '<button class="switch' + (sal.on ? ' on' : '') + '" data-rem-on="salawat" role="switch" aria-label="الصلاة على النبي"><span></span></button></div>' +
+      '<button class="switch' + (sal.on ? ' on' : '') + '" data-rem-on="salawat" role="switch" aria-label="تذكير دوري بالذكر"><span></span></button></div>' +
       '<div class="setting-row col"><div class="setting-name">كل قد إيه؟</div>' +
       '<select id="salawat-interval">' +
       [15, 30, 60, 120].map(function (v) {
         return '<option value="' + v + '"' + (sal.interval === v ? ' selected' : '') + '>' + (v < 60 ? 'كل ' + v + ' دقيقة' : v === 60 ? 'كل ساعة' : 'كل ساعتين') + '</option>';
       }).join('') + '</select>' +
+      '<div class="setting-name" style="margin-top:8px">يقول إيه؟</div>' +
+      '<select id="salawat-mode">' +
+      [['both','بالتناوب: صلِّ على النبي واذكر الله'],['salawat','صلِّ على النبي بس'],['dhikr','اذكر الله بس (أذكار متنوعة)']].map(function (o) {
+        return '<option value="' + o[0] + '"' + ((sal.mode || 'both') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+      }).join('') + '</select>' +
+      '<div class="setting-name" style="margin-top:8px">الصوت</div>' +
+      '<select id="salawat-sound">' +
+      [['chime','بنغمة هادية'],['silent','صامت، يظهر بس']].map(function (o) {
+        return '<option value="' + o[0] + '"' + ((sal.sound || 'chime') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+      }).join('') + '</select>' +
+      '<div class="muted small" style="margin-top:8px">وفيه ويدجتات للشاشة الرئيسية: ذكر متغير، سبحة، وصباح/مساء. ضغطة طويلة على الشاشة الرئيسية واختار «حِصْني».</div>' +
       '<div class="row-2"><div><label class="muted small">هدوء من</label><input type="time" id="quiet-start" value="' + sal.quietStart + '"></div>' +
       '<div><label class="muted small">هدوء إلى</label><input type="time" id="quiet-end" value="' + sal.quietEnd + '"></div></div></div>';
     html += '<div class="rem-group">الصيام والجمعة</div>' +
@@ -1249,6 +1262,8 @@
       prayerCfg.missedMinutes = +e.target.value; save('prayer', prayerCfg); applyReminders();
     });
     $('salawat-interval').addEventListener('change', function (e) { reminders.salawat.interval = +e.target.value; applyReminders(); });
+    $('salawat-mode').addEventListener('change', function (e) { reminders.salawat.mode = e.target.value; applyReminders(); });
+    $('salawat-sound').addEventListener('change', function (e) { reminders.salawat.sound = e.target.value; applyReminders(); });
     $('quiet-start').addEventListener('change', function (e) { reminders.salawat.quietStart = e.target.value; renderReminders(); applyReminders(); });
     $('quiet-end').addEventListener('change', function (e) { reminders.salawat.quietEnd = e.target.value; renderReminders(); applyReminders(); });
   }

@@ -39,7 +39,7 @@ public class HisnWidgetProvider extends AppWidgetProvider {
         return views;
     }
 
-    private PendingIntent openApp(Context context, String url, int requestCode) {
+    static PendingIntent openApp(Context context, String url, int requestCode) {
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
         intent.setClass(context, MainActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);

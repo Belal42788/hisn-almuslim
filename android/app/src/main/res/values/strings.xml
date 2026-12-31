@@ -10,4 +10,10 @@
     <string name="shortcut_prayer">مواقيت الصلاة</string>
     <string name="widget_start">ابدأ الورد</string>
     <string name="widget_description">ورد الوقت الحالي ومواقيت الصلاة</string>
+    <string name="widget_dhikr_description">ذكر متغير يتجدد كل نص ساعة</string>
+    <string name="widget_tasbih_description">افتح السبحة على طول</string>
+    <string name="widget_tasbih_hint">اضغط وسبّح</string>
+    <string name="widget_me_description">أذكار الصباح والمساء</string>
+    <string name="widget_morning_short">الصباح</string>
+    <string name="widget_evening_short">المساء</string>
 </resources>

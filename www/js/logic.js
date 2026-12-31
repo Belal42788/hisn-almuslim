@@ -191,6 +191,21 @@
     return hour >= quietStart || hour < quietEnd; // تعبر منتصف الليل
   }
 
+  // عبارات التذكير الدوري بالذكر، تتناوب كل مرة
+  var PERIODIC_PHRASES = [
+    { title: 'صلِّ على النبي', body: 'اللهم صلِّ وسلم على نبينا محمد' },
+    { title: 'اذكر الله', body: 'سبحان الله وبحمده' },
+    { title: 'اذكر الله', body: 'لا إله إلا الله' },
+    { title: 'اذكر الله', body: 'الحمد لله' },
+    { title: 'اذكر الله', body: 'الله أكبر' },
+    { title: 'اذكر الله', body: 'أستغفر الله' }
+  ];
+  function periodicPhrase(index, mode) {
+    if (mode === 'salawat') return PERIODIC_PHRASES[0];
+    if (mode === 'dhikr') return PERIODIC_PHRASES[1 + (Math.abs(index) % (PERIODIC_PHRASES.length - 1))];
+    return PERIODIC_PHRASES[Math.abs(index) % PERIODIC_PHRASES.length]; // both: تناوب
+  }
+
   function salawatSchedule(opts) {
     var interval = Math.max(5, opts.intervalMinutes || 60);
     var out = [];
@@ -444,6 +459,8 @@
     tapTasbih: tapTasbih,
     inQuietHours: inQuietHours,
     salawatSchedule: salawatSchedule,
+    periodicPhrase: periodicPhrase,
+    PERIODIC_PHRASES: PERIODIC_PHRASES,
     parseTime: parseTime
   };
 });

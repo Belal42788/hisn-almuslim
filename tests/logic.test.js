@@ -136,6 +136,15 @@ test('جدول الصلاة على النبي مع ساعات الهدوء', () 
   assert.strictEqual(L.inQuietHours(13, 12, 14), true);
 });
 
+test('عبارات التذكير الدوري تتناوب حسب الاختيار', () => {
+  assert.strictEqual(L.periodicPhrase(0, 'both').title, 'صلِّ على النبي');
+  assert.strictEqual(L.periodicPhrase(1, 'both').body, 'سبحان الله وبحمده');
+  assert.strictEqual(L.periodicPhrase(6, 'both').title, 'صلِّ على النبي');
+  assert.strictEqual(L.periodicPhrase(3, 'salawat').title, 'صلِّ على النبي');
+  assert.strictEqual(L.periodicPhrase(0, 'dhikr').title, 'اذكر الله');
+  assert.notStrictEqual(L.periodicPhrase(0, 'dhikr').body, L.periodicPhrase(1, 'dhikr').body);
+});
+
 test('تحليل الوقت', () => {
   assert.deepStrictEqual(L.parseTime('05:30'), { hour: 5, minute: 30 });
   assert.strictEqual(L.parseTime('25:00'), null);
