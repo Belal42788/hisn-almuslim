@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.17.0';
+  var VERSION = '0.18.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -50,26 +50,27 @@
 
   /* ---------- أيقونات SVG نظيفة ---------- */
   var ICONS = {
-    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>',
-    settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="17" r="2.2"/></svg>',
-    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5273 1.8525A10.1988 10.1988 0 1 0 21.8913 15.4133A8.159 8.159 0 0 1 13.5273 1.8525Z"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+    settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/> <circle cx="12" cy="12" r="3"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>',
     sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></svg>',
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>',
     chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>',
     prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>',
     next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>',
-    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/> <circle cx="11" cy="11" r="8"/></svg>',
     star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9Z"/></svg>',
     starFill: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9Z"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg>',
     copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
     share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg>',
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
     sparkle: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.9 5.8 4.2 9.1 10 10-5.8.9-9.1 4.2-10 10-.9-5.8-4.2-9.1-10-10C7.8 11.1 11.1 7.8 12 2Z"/></svg>',
     moonStars: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 15.5A8 8 0 1 1 8.5 5a6.5 6.5 0 0 0 10.5 10.5Z"/><path d="M18.5 3.5v3M17 5h3" stroke-width="1.6"/></svg>',
-    beads: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="5" r="2.1"/><circle cx="18" cy="9" r="2.1"/><circle cx="18" cy="16" r="2.1"/><circle cx="12" cy="20" r="2.1"/><circle cx="6" cy="16" r="2.1"/><circle cx="6" cy="9" r="2.1"/></svg>',
+    beads: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.064" cy="15.1468" r="1.558"/> <circle cx="5.0402" cy="12.5228" r="1.558"/> <circle cx="4.292" cy="8.638" r="1.558"/> <circle cx="6.3727" cy="5.2555" r="1.558"/> <circle cx="10.0013" cy="3.5232" r="1.558"/> <circle cx="14.009" cy="3.5232" r="1.558"/> <circle cx="17.6273" cy="5.2657" r="1.558"/> <circle cx="19.708" cy="8.6483" r="1.558"/> <circle cx="18.9598" cy="12.533" r="1.558"/> <circle cx="15.9258" cy="15.1468" r="1.558"/> <circle cx="12" cy="16.4895" r="1.558"/> <path d="M12 18.2422c-0.3895 1.4658 -2.542 1.4658 -3.1263 3.608"/> <path d="M12 18.2422c0.2973 1.558 -0.1948 2.3473 -0.1948 3.9975"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 4.5v15l13-7.5Z"/></svg>',
-    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.6-4.4-2.2-8-2v14c3.6-.2 6.2.4 8 2 1.8-1.6 4.4-2.2 8-2V4c-3.6-.2-6.2.4-8 2Z"/><path d="M12 6v14"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16"/> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>',
     compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>'
   };
@@ -91,7 +92,7 @@
   var NAV = [
     { id: 'home', icon: 'home' }, { id: 'chapters', icon: 'book' },
     { id: 'prayer', icon: 'clock' }, { id: 'tasbih', icon: 'beads' },
-    { id: 'favorites', icon: 'star' }, { id: 'settings', icon: 'settings' }
+    { id: 'favorites', icon: 'heart' }, { id: 'settings', icon: 'settings' }
   ]; // التسميات من i18n.js: nav_<id>
   function renderNav() {
     $('bottom-nav').innerHTML = NAV.map(function (n) {
@@ -161,11 +162,21 @@
     renderTiles();
   }
 
-  /* أيقونات المداخل جاهزة من Islamicons (MIT) — الرخصة في docs/LICENSE-islamicons.txt */
+  /* أيقونات المداخل المعتمدة من بلال 2026-12-31، SVG موحدة اللون والحجم:
+     Islamicons sunrise/prayer-times/prayer-beads (MIT)، Phosphor moon-stars (MIT)،
+     Lucide bed (ISC)، Tabler building-castle (MIT) — الرخص في docs/ */
+  var TILE_ICONS = {
+    morning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.75 19.6875h20.5"/> <path d="M1.955 19.6875a2.4598 2.4598 0 0 1 4.92 0Z" fill="currentColor"/> <path d="M4.415 14.7675L4.415 13.3325"/> <path d="M6.8002 15.3846L7.4961 14.1289"/> <path d="M8.5878 17.0799L9.8044 16.3204"/> <path d="M7.6438 9.4795h0.0103"/> <path d="M10.4871 8.0794h0.0103"/> <path d="M13.5129 8.0794h0.0103"/> <path d="M16.3563 9.4795h0.0103"/> <path d="M18.6738 12.1107h0.0103"/> <path d="M20.1867 15.6562h0.0103"/></svg>',
+    evening: '<svg viewBox="0 0 256 256" fill="currentColor"><path d="M240,96a8,8,0,0,1-8,8H216v16a8,8,0,0,1-16,0V104H184a8,8,0,0,1,0-16h16V72a8,8,0,0,1,16,0V88h16A8,8,0,0,1,240,96ZM144,56h8v8a8,8,0,0,0,16,0V56h8a8,8,0,0,0,0-16h-8V32a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16Zm72.77,97a8,8,0,0,1,1.43,8A96,96,0,1,1,95.07,37.8a8,8,0,0,1,10.6,9.06A88.07,88.07,0,0,0,209.14,150.33,8,8,0,0,1,216.77,153Zm-19.39,14.88c-1.79.09-3.59.14-5.38.14A104.11,104.11,0,0,1,88,64c0-1.79,0-3.59.14-5.38A80,80,0,1,0,197.38,167.86Z"/></svg>',
+    prayer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.75 22.25h7.175"/> <path d="M1.75 22.25V9.4375c0 -1.435 0.82 -2.46 2.05 -3.5875c1.23 1.1275 2.05 2.1525 2.05 3.5875V22.25"/> <path d="M3.8 5.85V3.8"/> <path d="M5.85 13.025h3.5875"/> <path d="M9.4375 13.025C7.1825 11.4875 6.67 9.4375 7.285 7.9C8.105 5.7475 10.975 4.62 12 2.2625c1.025 2.3575 3.895 3.485 4.715 5.6375"/> <circle cx="16.6125" cy="16.6125" r="5.6375"/> <path d="M16.6125 13.5375v3.075l2.05 1.5375"/></svg>',
+    sleep: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16"/> <path d="M2 8h18a2 2 0 0 1 2 2v10"/> <path d="M2 17h20"/> <path d="M6 8v9"/></svg>',
+    ruqya: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"> <path d="M15 19v-2a3 3 0 0 0 -6 0v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-14h4v3h3v-3h4v3h3v-3h4v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1"/> <path d="M3 11l18 0"/></svg>',
+    tasbih: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.064" cy="15.1468" r="1.558"/> <circle cx="5.0402" cy="12.5228" r="1.558"/> <circle cx="4.292" cy="8.638" r="1.558"/> <circle cx="6.3727" cy="5.2555" r="1.558"/> <circle cx="10.0013" cy="3.5232" r="1.558"/> <circle cx="14.009" cy="3.5232" r="1.558"/> <circle cx="17.6273" cy="5.2657" r="1.558"/> <circle cx="19.708" cy="8.6483" r="1.558"/> <circle cx="18.9598" cy="12.533" r="1.558"/> <circle cx="15.9258" cy="15.1468" r="1.558"/> <circle cx="12" cy="16.4895" r="1.558"/> <path d="M12 18.2422c-0.3895 1.4658 -2.542 1.4658 -3.1263 3.608"/> <path d="M12 18.2422c0.2973 1.558 -0.1948 2.3473 -0.1948 3.9975"/></svg>'
+  };
   var TILES = [
-    { setKey: 'morning', img: 'icons/adhkar-morning.svg' }, { setKey: 'evening', img: 'icons/adhkar-evening.svg' },
-    { setKey: 'after_prayer', img: 'icons/adhkar-prayer.svg' }, { setKey: 'sleep', img: 'icons/adhkar-sleep.svg' },
-    { ruqya: true, img: 'icons/ruqyah.svg' }, { view: 'tasbih', img: 'icons/prayer-beads.svg' }
+    { setKey: 'morning', icon: 'morning' }, { setKey: 'evening', icon: 'evening' },
+    { setKey: 'after_prayer', icon: 'prayer' }, { setKey: 'sleep', icon: 'sleep' },
+    { ruqya: true, icon: 'ruqya' }, { view: 'tasbih', icon: 'tasbih' }
   ];
   function tileLabel(t) {
     if (t.setKey) return window.HisnI18n.t('tile_' + t.setKey);
@@ -181,7 +192,7 @@
   function renderTiles() {
     $('home-tiles').innerHTML = TILES.map(function (t, i) {
       return '<button class="tile" data-tile="' + i + '">' +
-        '<span class="tile-med"><img src="img/' + t.img + '" alt=""></span>' +
+        '<span class="tile-med">' + TILE_ICONS[t.icon] + '</span>' +
         '<span class="tile-text"><span class="tile-label">' + esc(tileLabel(t)) + '</span>' +
         '<span class="tile-sub">' + esc(tileSub(t)) + '</span></span></button>';
     }).join('');

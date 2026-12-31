@@ -71,7 +71,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 
 /* ---------- لوحة الورد الفيروزية ---------- */
 .wird{margin:0 18px;border-radius:26px;padding:18px 22px 16px;color:#0b4a3a;
-  background:url('../img/wird-morning.webp') -34px center/auto 104%;
+  background:url('../img/wird-morning.webp') left center/cover no-repeat;
   position:relative;overflow:hidden;box-shadow:0 10px 24px rgba(11,92,72,.18);cursor:pointer}
 .wird.evening{background-image:url('../img/wird-evening.webp')}
 .wird-tag{display:inline-block;background:rgba(255,255,255,.78);color:#0b4a3a;border-radius:999px;
@@ -342,3 +342,61 @@ input[type="range"]{width:100%;accent-color:var(--teal);height:32px}
   background:var(--emerald);color:#fff;border-radius:999px;padding:11px 24px;
   font-size:14.5px;font-weight:600;box-shadow:0 10px 24px rgba(11,92,72,.35);max-width:88vw;text-align:center}
 html[data-theme="dark"] .toast{background:var(--teal)}
+
+/* ---------- v0.18.0: أيقونات موحدة + أبعاد responsive ----------
+   نفس مبادئ home-responsive المجربة: الشاشة تتمدد/تنكمش مع أي مقاس
+   من غير قص أو تداخل أو سكرول أفقي، والتكوين الأصلي زي ما هو. */
+html,body{max-width:100vw;overflow-x:hidden}
+body{min-height:100dvh}
+.view{width:100%;min-width:0}
+.tile-med{color:var(--emerald)}
+.tile-med svg{width:26px;height:26px;flex:none}
+.nav-item svg{width:22px;height:22px;flex:none}
+.nav-item{min-width:0;flex:1;padding-inline:2px}
+.brand .app-title{font-size:clamp(30px,9vw,37px)}
+.wird-title{font-size:clamp(28px,8.5vw,36px)}
+.duo-big{font-size:clamp(17px,5.4vw,21px)}
+.tile-label{overflow-wrap:anywhere}
+.top,.duo,.home-tiles,.browse-head{min-width:0}
+.date-box{min-width:0}
+.tasbih-circle{width:min(252px,78vw);height:min(252px,78vw)}
+.qibla-dial{width:min(210px,72vw);height:min(210px,72vw)}
+.counter-pill{min-width:min(190px,52vw)}
+@media (max-height:820px){
+  .top{padding-top:10px}
+  .rule{margin:6px 22px 9px}
+  .wird{padding:12px 18px 12px}
+  .wird-chips{margin:8px 0}
+  .duo{margin-top:8px}
+  .duo-card{padding:9px 14px}
+  .duo-card .bar,.dots{margin-top:7px}
+  .zellige{height:18px;margin-top:8px}
+  .browse-head{padding:7px 22px 6px}
+  .browse-head h3{font-size:22px}
+  .home-tiles{gap:8px}
+  .tile{padding:6px 10px}
+  .tile-med{width:42px;height:42px}
+  .foot{padding-top:14px}
+}
+@media (max-width:380px){
+  .top{padding-inline:16px}
+  .wird{margin-inline:14px}
+  .duo,.home-tiles{margin-inline:0;padding-inline:14px}
+  .duo{gap:10px}
+  .home-tiles{gap:8px}
+  .tile{gap:7px;padding-inline:8px}
+  .tile-label{font-size:13.5px}
+  .icon-btn{width:38px;height:38px}
+  .date-box{font-size:12px}
+  .date-box b{font-size:13.5px}
+}
+@media (max-height:760px){
+  .brand .tagline{display:none}
+  .wird-title{font-size:26px}
+  .wird-sub{display:none}
+  .wird-btn{padding:6px 18px 6px 6px;font-size:15px}
+  .wird-btn i{width:28px;height:28px}
+  .duo-big{font-size:17px}
+  .foot{display:none}
+  .tile-med{width:38px;height:38px}
+}
