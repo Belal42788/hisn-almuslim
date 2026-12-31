@@ -318,6 +318,7 @@ input[type="range"]{width:100%;accent-color:var(--teal);height:32px}
 .font-preview{font-family:var(--font-dhikr);text-align:center;line-height:1.9;color:var(--emerald)}
 .note-box{background:var(--pale);border:1px solid var(--line);border-radius:16px;
   padding:14px 16px;font-size:13.5px;line-height:1.95;color:var(--muted2);margin-top:14px}
+.rem-group{font-family:var(--font-head);font-size:17px;color:var(--emerald);padding:16px 0 2px}
 .reminder-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
 .reminder-row:last-child{border-bottom:none}
 .reminder-row .grow{flex:1;min-width:0}
@@ -497,7 +498,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .hadith-text{font-family:var(--font-dhikr);font-size:23px;line-height:2;text-align:center;margin:10px 0 6px;
   display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .hadith-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;line-height:1.8}
-.hadith-actions{display:flex;align-items:center;gap:8px;margin-top:12px}
+.hadith-actions{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.hadith-actions .mini-btn{white-space:nowrap}
 .hadith-open{margin-inline-start:auto;color:var(--teal);font-weight:700;font-size:13.5px}
 .dhikr-repeat{display:table;margin:0 auto 10px;background:var(--pale);color:var(--emerald);
   border-radius:999px;padding:3px 16px;font-size:13px;font-weight:700}
