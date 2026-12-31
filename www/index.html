@@ -36,15 +36,23 @@
     <div class="hero-stats" id="hero-stats"></div>
   </header>
 
-  <section class="section">
-    <div class="section-head">
-      <h2 data-i18n="chapters">أبواب حصن المسلم</h2>
-      <span class="muted" id="chapters-count"></span>
-    </div>
-    <div id="chapters" class="chapters"></div>
-  </section>
-  <img class="ornament-divider" src="img/ornament-divider.webp" alt="">
+  <nav class="home-tiles" id="home-tiles" aria-label="أقسام التطبيق"></nav>
+  <div class="orn-divider" aria-hidden="true"><span>❦</span></div>
   <footer class="foot">أذكار من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني رحمه الله</footer>
+</main>
+
+<!-- أبواب حصن المسلم -->
+<main id="view-chapters" class="view hidden">
+  <header class="page-head arch-head">
+    <button class="icon-btn head-back" id="btn-chapters-back" aria-label="رجوع"></button>
+    <h2 data-i18n="chapters">أبواب حصن المسلم</h2>
+    <span class="head-count" id="chapters-count"></span>
+  </header>
+  <section class="section">
+    <div id="chapters" class="chapters"></div>
+    <div class="orn-divider" aria-hidden="true"><span>❦</span></div>
+    <footer class="foot">أذكار من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني رحمه الله</footer>
+  </section>
 </main>
 
 <!-- شاشة الذكر -->
@@ -63,6 +71,7 @@
     <article class="dhikr-card" id="dhikr-card" role="button" tabindex="0" aria-label="المس للعد">
       <p class="dhikr-text" id="dhikr-text"></p>
       <p class="dhikr-source" id="dhikr-source"></p>
+      <div class="explain-box hidden" id="explain-box"></div>
     </article>
     <div class="counter-row">
       <button class="nav-arrow" id="btn-prev" aria-label="الذكر السابق"></button>
@@ -88,7 +97,7 @@
 
 <!-- البحث -->
 <main id="view-search" class="view hidden">
-  <header class="page-head"><h2 data-i18n="searchTitle">البحث في الأذكار</h2></header>
+  <header class="page-head arch-head"><h2 data-i18n="searchTitle">البحث في الأذكار</h2></header>
   <section class="section">
     <div class="search-box">
       <span class="s-icon" id="search-icon"></span>
@@ -100,7 +109,7 @@
 
 <!-- المفضلة وأذكاري -->
 <main id="view-favorites" class="view hidden">
-  <header class="page-head"><h2 data-i18n="favoritesTitle">المفضلة وأذكاري</h2></header>
+  <header class="page-head arch-head"><h2 data-i18n="favoritesTitle">المفضلة وأذكاري</h2></header>
   <section class="section">
     <div class="section-head"><h2>أذكاري الخاصة</h2></div>
     <div id="custom-list"></div>
@@ -130,7 +139,7 @@
 
 <!-- مواقيت الصلاة -->
 <main id="view-prayer" class="view hidden">
-  <header class="page-head"><h2 data-i18n="prayerTitle">مواقيت الصلاة</h2></header>
+  <header class="page-head arch-head"><h2 data-i18n="prayerTitle">مواقيت الصلاة</h2></header>
   <section class="section">
     <div class="prayer-hero">
       <div class="muted" id="prayer-city"></div>
@@ -202,7 +211,7 @@
 
 <!-- السبحة -->
 <main id="view-tasbih" class="view hidden">
-  <header class="page-head"><h2 data-i18n="tasbihTitle">السبحة</h2></header>
+  <header class="page-head arch-head"><h2 data-i18n="tasbihTitle">السبحة</h2></header>
   <div class="tasbih-wrap">
     <div class="tasbih-names" id="tasbih-names"></div>
     <div class="tasbih-circle" id="tasbih-circle" role="button" tabindex="0" aria-label="المس للتسبيح">
@@ -224,7 +233,7 @@
 
 <!-- الإعدادات -->
 <main id="view-settings" class="view hidden">
-  <header class="page-head"><h2 data-i18n="settingsTitle">الإعدادات</h2></header>
+  <header class="page-head arch-head"><h2 data-i18n="settingsTitle">الإعدادات</h2></header>
   <section class="section">
     <div class="setting-card">
       <div class="setting-row">

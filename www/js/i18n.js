@@ -8,7 +8,10 @@
   var STRINGS = {
     ar: {
       dir: 'rtl', appName: 'حِصني',
-      nav_home: 'الرئيسية', nav_search: 'البحث', nav_favorites: 'المفضلة',
+      nav_home: 'الرئيسية', nav_chapters: 'الأبواب', nav_search: 'البحث', nav_favorites: 'المفضلة',
+      tile_chapters: 'أبواب حصن المسلم', tile_tasbih: 'السبحة', tile_prayer: 'مواقيت الصلاة',
+      tile_qibla: 'القبلة', tile_favorites: 'المفضلة وأذكاري', tile_settings: 'الإعدادات',
+      explainTitle: 'شرح مبسط', explainSoon: 'شرح هذا الباب يأتي في نسخة قادمة بإذن الله',
       nav_prayer: 'الصلاة', nav_tasbih: 'السبحة', nav_settings: 'الإعدادات',
       chapters: 'أبواب حصن المسلم', searchTitle: 'البحث في الأذكار',
       favoritesTitle: 'المفضلة وأذكاري', prayerTitle: 'مواقيت الصلاة',
@@ -17,7 +20,10 @@
     },
     en: {
       dir: 'ltr', appName: 'Hisni',
-      nav_home: 'Home', nav_search: 'Search', nav_favorites: 'Favorites',
+      nav_home: 'Home', nav_chapters: 'Chapters', nav_search: 'Search', nav_favorites: 'Favorites',
+      tile_chapters: 'Hisn al-Muslim chapters', tile_tasbih: 'Tasbih', tile_prayer: 'Prayer times',
+      tile_qibla: 'Qibla', tile_favorites: 'Favorites & my adhkar', tile_settings: 'Settings',
+      explainTitle: 'Simple explanation', explainSoon: 'Explanation for this chapter is coming in a later version',
       nav_prayer: 'Prayer', nav_tasbih: 'Tasbih', nav_settings: 'Settings',
       chapters: 'Hisn al-Muslim chapters', searchTitle: 'Search adhkar',
       favoritesTitle: 'Favorites & my adhkar', prayerTitle: 'Prayer times',

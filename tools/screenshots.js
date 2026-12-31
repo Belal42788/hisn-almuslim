@@ -33,6 +33,11 @@ function findChrome() {
   const shot = async name => { await page.screenshot({ path: path.join(out, name + '.png') }); console.log('shot', name); };
 
   if (want('home')) await shot('01-home');
+  if (want('chapters')) {
+    await page.evaluate(() => window.HisnApp.showView('chapters'));
+    await page.waitForTimeout(400);
+    await shot('09-chapters');
+  }
   if (want('reader')) {
     await page.evaluate(() => window.HisnApp.openReader('morning'));
     await page.waitForTimeout(400);

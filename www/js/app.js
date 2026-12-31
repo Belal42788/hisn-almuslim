@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.6.0';
+  var VERSION = '0.8.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -67,6 +67,8 @@
     mosque: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.8 1.6 4.5 3.4 4.5 6.5V21h-9V9.5C7.5 6.4 11.2 4.6 12 3Z"/><path d="M4 21v-8M20 21v-8M2.5 21h19"/></svg>',
     beads: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="5" r="2.1"/><circle cx="18" cy="9" r="2.1"/><circle cx="18" cy="16" r="2.1"/><circle cx="12" cy="20" r="2.1"/><circle cx="6" cy="16" r="2.1"/><circle cx="6" cy="9" r="2.1"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 4.5v15l13-7.5Z"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.6-4.4-2.2-8-2v14c3.6-.2 6.2.4 8 2 1.8-1.6 4.4-2.2 8-2V4c-3.6-.2-6.2.4-8 2Z"/><path d="M12 6v14"/></svg>',
+    compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>'
   };
 
@@ -86,7 +88,7 @@
   var currentView = 'home';
   var NAV = [
     { id: 'home', icon: 'home' }, { id: 'search', icon: 'search' },
-    { id: 'favorites', icon: 'star' }, { id: 'prayer', icon: 'mosque' },
+    { id: 'chapters', icon: 'book' }, { id: 'prayer', icon: 'mosque' },
     { id: 'tasbih', icon: 'beads' }, { id: 'settings', icon: 'settings' }
   ]; // التسميات من i18n.js: nav_<id>
   function renderNav() {
@@ -99,7 +101,7 @@
   }
   function showView(id) {
     currentView = id;
-    ['home', 'reader', 'search', 'favorites', 'prayer', 'tasbih', 'settings'].forEach(function (v) {
+    ['home', 'chapters', 'reader', 'search', 'favorites', 'prayer', 'tasbih', 'settings'].forEach(function (v) {
       var el = $('view-' + v);
       if (el) el.classList.toggle('hidden', v !== id);
     });
@@ -107,6 +109,7 @@
     renderNav();
     window.scrollTo(0, 0);
     if (id === 'home') renderHome();
+    if (id === 'chapters') renderChapters();
     if (id === 'favorites') renderFavorites();
     if (id === 'tasbih') renderTasbih();
     if (id === 'prayer') renderPrayer();
@@ -139,6 +142,29 @@
       '<div class="stat-chip"><b>' + arNum((doneSets[todayKey()] || []).length) + '</b><span>بابًا أتممته اليوم</span></div>';
 
     renderNextPrayerChip();
+    renderTiles();
+  }
+
+  var TILES = [
+    { id: 'chapters', icon: 'book' }, { id: 'tasbih', icon: 'beads' },
+    { id: 'prayer', icon: 'mosque' }, { id: 'qibla', icon: 'compass' },
+    { id: 'favorites', icon: 'star' }, { id: 'settings', icon: 'settings' }
+  ];
+  function renderTiles() {
+    $('home-tiles').innerHTML = TILES.map(function (t) {
+      return '<button class="tile" data-tile="' + t.id + '">' +
+        '<span class="tile-medal">' + ICONS[t.icon] + '</span>' +
+        '<span class="tile-label">' + window.HisnI18n.t('tile_' + t.id) + '</span></button>';
+    }).join('');
+    Array.prototype.forEach.call($('home-tiles').children, function (btn) {
+      btn.addEventListener('click', function () {
+        if (btn.dataset.tile === 'qibla') { showView('prayer'); var q = $('qibla-start'); if (q) q.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        else showView(btn.dataset.tile);
+      });
+    });
+  }
+
+  function renderChapters() {
     $('chapters-count').textContent = arNum(SETS.length) + ' بابًا';
     $('chapters').innerHTML = SETS.map(function (set, i) {
       var st = progressOf(set.key);
@@ -642,29 +668,6 @@
       btn.addEventListener('click', function () {
         var k = btn.dataset.remOn;
         reminders[k].on = !reminders[k].on;
-        $('prayer-city-select').addEventListener('change', function (e) {
-      var c = CITIES.find(function (x) { return x.name === e.target.value; });
-      if (c) { prayerCfg.city = c.name; prayerCfg.lat = c.lat; prayerCfg.lng = c.lng; prayerCfg.tz = c.tz; savePrayerCfg(); }
-    });
-    $('prayer-geolocate').addEventListener('click', function () {
-      if (!navigator.geolocation) { toast('تحديد الموقع غير متاح هنا'); return; }
-      toast('بحدد موقعك...');
-      navigator.geolocation.getCurrentPosition(function (pos) {
-        prayerCfg.city = 'موقعي الحالي'; prayerCfg.tz = -new Date().getTimezoneOffset() / 60;
-        prayerCfg.lat = +pos.coords.latitude.toFixed(4);
-        prayerCfg.lng = +pos.coords.longitude.toFixed(4);
-        savePrayerCfg();
-        toast('اتحدد موقعك واتحسبت المواقيت عليه');
-      }, function () { toast('تعذّر تحديد الموقع، اختر مدينة أو اكتب الإحداثيات'); }, { timeout: 12000 });
-    });
-    $('prayer-lat').addEventListener('change', function (e) { prayerCfg.lat = parseFloat(e.target.value) || prayerCfg.lat; prayerCfg.city = 'مكان مخصص'; savePrayerCfg(); });
-    $('prayer-lng').addEventListener('change', function (e) { prayerCfg.lng = parseFloat(e.target.value) || prayerCfg.lng; prayerCfg.city = 'مكان مخصص'; savePrayerCfg(); });
-    $('prayer-method').addEventListener('change', function (e) { prayerCfg.method = e.target.value; savePrayerCfg(); });
-    $('prayer-asr').addEventListener('change', function (e) { prayerCfg.asrFactor = +e.target.value; savePrayerCfg(); });
-    $('prayer-before').addEventListener('change', function (e) { prayerCfg.beforeMinutes = +e.target.value; savePrayerCfg(); });
-    $('prayer-adhan-on').addEventListener('click', function () { prayerCfg.adhanOn = !prayerCfg.adhanOn; savePrayerCfg(); });
-    $('qibla-start').addEventListener('click', startCompass);
-    renderReminders();
         applyReminders();
       });
     });
@@ -762,6 +765,31 @@
       save('tasbih', t);
       renderTasbih();
     });
+    $('prayer-city-select').addEventListener('change', function (e) {
+  var c = CITIES.find(function (x) { return x.name === e.target.value; });
+  if (c) { prayerCfg.city = c.name; prayerCfg.lat = c.lat; prayerCfg.lng = c.lng; prayerCfg.tz = c.tz; savePrayerCfg(); }
+});
+$('prayer-geolocate').addEventListener('click', function () {
+  if (!navigator.geolocation) { toast('تحديد الموقع غير متاح هنا'); return; }
+  toast('بحدد موقعك...');
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    prayerCfg.city = 'موقعي الحالي'; prayerCfg.tz = -new Date().getTimezoneOffset() / 60;
+    prayerCfg.lat = +pos.coords.latitude.toFixed(4);
+    prayerCfg.lng = +pos.coords.longitude.toFixed(4);
+    savePrayerCfg();
+    toast('اتحدد موقعك واتحسبت المواقيت عليه');
+  }, function () { toast('تعذّر تحديد الموقع، اختر مدينة أو اكتب الإحداثيات'); }, { timeout: 12000 });
+});
+$('prayer-lat').addEventListener('change', function (e) { prayerCfg.lat = parseFloat(e.target.value) || prayerCfg.lat; prayerCfg.city = 'مكان مخصص'; savePrayerCfg(); });
+$('prayer-lng').addEventListener('change', function (e) { prayerCfg.lng = parseFloat(e.target.value) || prayerCfg.lng; prayerCfg.city = 'مكان مخصص'; savePrayerCfg(); });
+$('prayer-method').addEventListener('change', function (e) { prayerCfg.method = e.target.value; savePrayerCfg(); });
+$('prayer-asr').addEventListener('change', function (e) { prayerCfg.asrFactor = +e.target.value; savePrayerCfg(); });
+$('prayer-before').addEventListener('change', function (e) { prayerCfg.beforeMinutes = +e.target.value; savePrayerCfg(); });
+$('prayer-adhan-on').addEventListener('click', function () { prayerCfg.adhanOn = !prayerCfg.adhanOn; savePrayerCfg(); });
+$('qibla-start').addEventListener('click', startCompass);
+renderReminders();
+    $('btn-chapters-back').innerHTML = ICONS.back;
+    $('btn-chapters-back').addEventListener('click', function () { showView('home'); });
     renderReminders();
     if (window.HisnNative.isNative) applyReminders();
     applySettings();
