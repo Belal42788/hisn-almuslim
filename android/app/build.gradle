@@ -7,8 +7,8 @@ android {
         applicationId "com.belal.hisnalmuslim"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 7
-        versionName "0.7.0"
+        versionCode 19
+        versionName "0.18.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +16,21 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+
+    signingConfigs {
+        hisni {
+            storeFile file('../hisni.keystore')
+            storePassword System.getenv('HISNI_STORE_PASSWORD') ?: 'AxAkY7pjxvU4sqAs5QDqRgpaARXGmBcP'
+            keyAlias 'hisni'
+            keyPassword System.getenv('HISNI_KEY_PASSWORD') ?: 'AxAkY7pjxvU4sqAs5QDqRgpaARXGmBcP'
+        }
+    }
     buildTypes {
+        debug {
+            signingConfig signingConfigs.hisni
+        }
         release {
+            signingConfig signingConfigs.hisni
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
