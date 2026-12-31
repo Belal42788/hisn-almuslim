@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.20.0';
+  var VERSION = '0.21.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -24,12 +24,13 @@
     country: 'مصر', city: 'القاهرة', lat: 30.0444, lng: 31.2357, tz: 2, method: 'egypt', asrFactor: 1,
     adhanOn: true, beforeMinutes: 10, adhanSound: 'adhan1', iqamaOn: true, iqamaMinutes: 15, iqamaPer: {}
   }, load('prayer', {}));
-  var alarms = load('alarms', []); // [{id,name,time,repeat,days,date,target,on}]
+  var alarms = load('alarms', []);
+  var prayerLog = load('prayerLog', {}); // { 'YYYY-MM-DD': ['fajr',...] } // [{id,name,time,repeat,days,date,target,on}]
   var reminders = Object.assign({
     morning: { on: true, time: '06:00' }, evening: { on: true, time: '17:00' },
     sleep: { on: false, time: '22:30' }, waking: { on: false, time: '05:30' },
     salawat: { on: false, interval: 60, quietStart: '23:00', quietEnd: '06:00' },
-    fasting: { on: true }, friday: { on: true }
+    fasting: { on: true }, friday: { on: true }, hadith: { on: false, time: '07:00' }
   }, load('reminders', {}));
 
   function todayKey() { return L.dayKey(new Date()); }
@@ -206,7 +207,47 @@
       });
     });
   }
+  /* ---------- حديث اليوم من الكتاب نفسه ---------- */
+  var WHEN = { morning: 'يُقال في الصباح', evening: 'يُقال في المساء', sleep: 'يُقال عند النوم',
+    waking: 'يُقال عند الاستيقاظ', after_prayer: 'يُقال بعد الصلاة' };
+  function hadithOfDay(date) {
+    var flat = [];
+    SETS.forEach(function (set) { set.items.forEach(function (item, i) { flat.push({ set: set, item: item, index: i }); }); });
+    return flat[L.dailyIndex(flat.length, date || new Date())];
+  }
+  function dhikrShareText(title, item) {
+    return item.arabic + (item.repeat > 1 ? '\n\nيُكرر ' + item.repeat + ' مرات' : '') +
+      (title ? '\n\nمن باب: ' + title : '') +
+      (item.source_ar ? '\nالمصدر: ' + item.source_ar : '') + '\n\nمن تطبيق حِصْني — حصن المسلم';
+  }
+  function copyWithFeedback(btn, text, label) {
+    window.HisnNative.copyText(text).then(function () {
+      toast('اتنسخ ✓');
+      if (btn) { var old = btn.innerHTML; btn.innerHTML = ICONS.check + '<span>اتنسخ</span>'; btn.classList.add('copied');
+        setTimeout(function () { btn.innerHTML = old; btn.classList.remove('copied'); }, 1800); }
+    }, function () { toast('تعذّر النسخ'); });
+    void label;
+  }
+  function shareDhikr(title, item) {
+    var text = dhikrShareText(title, item);
+    window.HisnNative.shareText(title || 'حِصْني', text).catch(function () {
+      window.HisnNative.copyText(text).then(function () { toast('المشاركة غير متاحة هنا، اتنسخ النص بدلًا منها'); });
+    });
+  }
+  function renderHadith() {
+    var h = hadithOfDay();
+    if (!h || !$('hadith-text')) return;
+    $('hadith-text').textContent = displayText(h.item.arabic);
+    $('hadith-when').textContent = WHEN[h.set.key] || 'من أبواب الكتاب';
+    $('hadith-chapter').textContent = 'باب: ' + h.set.title_ar;
+    $('hadith-source').textContent = h.item.source_ar || '';
+    $('hadith-card').onclick = function () { openReader(h.set.key, h.index); };
+    $('hadith-copy').onclick = function (e) { e.stopPropagation(); copyWithFeedback(e.currentTarget, dhikrShareText(h.set.title_ar, h.item)); };
+    $('hadith-share').onclick = function (e) { e.stopPropagation(); shareDhikr(h.set.title_ar, h.item); };
+  }
+
   function renderChapters() {
+    renderHadith();
     $('chapters-count').textContent = arNum(SETS.length) + ' بابًا';
     $('chapters').innerHTML = SETS.map(function (set, i) {
       var st = progressOf(set.key);
@@ -360,6 +401,8 @@
     $('dhikr-source').textContent = item.source_ar || '';
     $('dhikr-source').style.display = item.source_ar ? '' : 'none';
     renderExplain(item);
+    $('dhikr-repeat').textContent = item.repeat === 1 ? 'مرة واحدة' : 'يُكرر ' + arNum(item.repeat) + ' مرات';
+    $('counter-pill').style.setProperty('--p', Math.round(state.count / item.repeat * 100) + '%');
     $('counter-num').textContent = arNum(state.count);
     $('counter-of').textContent = item.repeat === 1 ? 'مرة واحدة' : 'من ' + arNum(item.repeat) + ' مرات';
     $('btn-prev').disabled = state.index === 0;
@@ -400,15 +443,18 @@
       '<button class="icon-btn" id="act-copy" aria-label="نسخ">' + ICONS.copy + '</button>' +
       '<button class="icon-btn" id="act-share" aria-label="مشاركة">' + ICONS.share + '</button>';
     if (refSet) $('act-fav').addEventListener('click', function () { toggleFavorite(refSet, refIndex); renderReader(); });
-    $('act-copy').addEventListener('click', function () {
-      window.HisnNative.copyText(item.arabic).then(function () { toast('نُسخ الذكر'); }, function () { toast('تعذّر النسخ'); });
+    $('act-copy').addEventListener('click', function (e) {
+      copyWithFeedback(e.currentTarget, dhikrShareText(reader.set.title_ar, item));
     });
-    $('act-share').addEventListener('click', function () {
-      var text = item.arabic + (item.source_ar ? '\n\n' + item.source_ar : '') + '\n\nمن تطبيق حِصْني';
-      window.HisnNative.shareText(reader.set.title_ar, text).catch(function () {
-        window.HisnNative.copyText(text).then(function () { toast('المشاركة غير متاحة هنا، نُسخ النص بدلًا منها'); });
-      });
-    });
+    $('act-share').addEventListener('click', function () { shareDhikr(reader.set.title_ar, item); });
+    $('tool-copy').innerHTML = ICONS.copy + '<span>نسخ الذكر</span>';
+    $('tool-share').innerHTML = ICONS.share + '<span>مشاركة</span>';
+    $('tool-fav').innerHTML = (fav ? ICONS.starFill : ICONS.star) + '<span>' + (fav ? 'في المفضلة' : 'المفضلة') + '</span>';
+    $('tool-fav').classList.toggle('active', !!fav);
+    $('tool-fav').style.display = refSet ? '' : 'none';
+    $('tool-copy').onclick = function (e) { copyWithFeedback(e.currentTarget, dhikrShareText(reader.set.title_ar, item)); };
+    $('tool-share').onclick = function () { shareDhikr(reader.set.title_ar, item); };
+    $('tool-fav').onclick = function () { if (refSet) { toggleFavorite(refSet, refIndex); renderReader(); } };
   }
 
   function tapDhikr() {
@@ -576,6 +622,8 @@
         savePrayerCfg();
       });
     });
+    renderPrayerTrack();
+    renderMonthly();
     renderQibla();
     renderHijri();
     clearInterval(prayerTimer);
@@ -611,6 +659,59 @@
       });
     }
     return items;
+  }
+  var TRACK_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  function renderPrayerTrack() {
+    var today = prayerLog[todayKey()] || [];
+    $('prayer-track').innerHTML = TRACK_KEYS.map(function (k) {
+      var on = today.indexOf(k) !== -1;
+      return '<button class="track-btn' + (on ? ' on' : '') + '" data-track="' + k + '" aria-pressed="' + on + '">' +
+        '<span class="track-check">' + (on ? ICONS.check : '') + '</span>' + PRAYER_NAMES[k] + '</button>';
+    }).join('');
+    Array.prototype.forEach.call($('prayer-track').children, function (btn) {
+      btn.addEventListener('click', function () {
+        var k = btn.dataset.track, day = todayKey();
+        prayerLog[day] = prayerLog[day] || [];
+        var i = prayerLog[day].indexOf(k);
+        if (i === -1) { prayerLog[day].push(k); buzz('complete'); } else prayerLog[day].splice(i, 1);
+        save('prayerLog', prayerLog);
+        renderPrayerTrack();
+      });
+    });
+    var st = L.prayerStreak(prayerLog, new Date());
+    $('prayer-track-stat').textContent = 'اليوم ' + today.length + '/5  •  سلسلة الخمس ' + st + (st === 1 ? ' يوم' : ' أيام');
+    var week = '';
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(); d.setDate(d.getDate() - i);
+      var n = (prayerLog[L.dayKey(d)] || []).length;
+      week += '<div class="track-day"><i class="' + (n === 5 ? 'full' : n > 0 ? 'part' : '') + '"></i><span>' +
+        new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'narrow' }).format(d) + '</span><b>' + n + '/5</b></div>';
+    }
+    $('prayer-track-week').innerHTML = week;
+  }
+  function monthlyRows() {
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth();
+    var days = new Date(y, m + 1, 0).getDate(), rows = [];
+    for (var d = 1; d <= days; d++) rows.push({ day: d, date: new Date(y, m, d), times: timesFor(new Date(y, m, d)) });
+    return rows;
+  }
+  function monthlyText() {
+    var now = new Date();
+    var head = 'مواقيت الصلاة في ' + prayerCfg.city + ' — ' +
+      new Intl.DateTimeFormat('ar-EG-u-nu-latn', { month: 'long', year: 'numeric' }).format(now);
+    return head + '\n' + monthlyRows().map(function (r) {
+      return r.day + ' | الفجر ' + L.formatTime(r.times.fajr) + ' | الظهر ' + L.formatTime(r.times.dhuhr) +
+        ' | العصر ' + L.formatTime(r.times.asr) + ' | المغرب ' + L.formatTime(r.times.maghrib) +
+        ' | العشاء ' + L.formatTime(r.times.isha);
+    }).join('\n') + '\nمن تطبيق حِصْني';
+  }
+  function renderMonthly() {
+    var today = new Date().getDate();
+    $('monthly-box').innerHTML = '<div class="monthly-head"><span>اليوم</span><span>الفجر</span><span>الظهر</span><span>العصر</span><span>المغرب</span><span>العشاء</span></div>' +
+      monthlyRows().map(function (r) {
+        return '<div class="monthly-row' + (r.day === today ? ' today' : '') + '"><b>' + r.day + '</b>' +
+          TRACK_KEYS.map(function (k) { return '<span>' + L.formatTime(r.times[k]).replace(/ [صم]$/, '') + '</span>'; }).join('') + '</div>';
+      }).join('');
   }
   function savePrayerCfg() {
     save('prayer', prayerCfg);
@@ -826,6 +927,7 @@
     if (target === 'morning' || target === 'evening') openReader(target);
     else if (target === 'wird') openReader(L.wirdForHour(new Date().getHours()));
     else if (target === 'sleep' || target === 'waking') openReader(target);
+    else if (target === 'hadith') { var h = hadithOfDay(); if (h) openReader(h.set.key, h.index); }
     else if (target === 'tasbih' || target === 'prayer') showView(target);
   }
 
@@ -843,6 +945,13 @@
       var t = r.on && L.parseTime(r.time);
       if (t) items.push({ id: 100 + i, title: def.name, body: def.body, hour: t.hour, minute: t.minute, channelId: 'hisn_chime', extra: { target: def.key } });
     });
+    if (reminders.hadith && reminders.hadith.on) {
+      var ht = L.parseTime(reminders.hadith.time || '07:00');
+      var h = hadithOfDay();
+      if (ht && h) items.push({ id: 150, title: 'حديث اليوم من حصن المسلم',
+        body: h.set.title_ar + ' — ' + h.item.arabic.slice(0, 90) + '…',
+        hour: ht.hour, minute: ht.minute, channelId: 'hisn_chime', extra: { target: 'hadith' } });
+    }
     if (reminders.salawat.on) {
       var qs = L.parseTime(reminders.salawat.quietStart);
       var qe = L.parseTime(reminders.salawat.quietEnd);
@@ -884,6 +993,11 @@
         '<input type="time" data-rem-time="' + def.key + '" value="' + r.time + '">' +
         '<button class="switch' + (r.on ? ' on' : '') + '" data-rem-on="' + def.key + '" role="switch" aria-label="' + def.name + '"><span></span></button></div>';
     }).join('');
+    var hr = reminders.hadith || { on: false, time: '07:00' };
+    html += '<div class="reminder-row"><div class="grow"><div class="setting-name">حديث اليوم</div>' +
+      '<div class="muted small">ذكر من حصن المسلم كل يوم، مع بابه ووقته</div></div>' +
+      '<input type="time" data-rem-time="hadith" value="' + hr.time + '">' +
+      '<button class="switch' + (hr.on ? ' on' : '') + '" data-rem-on="hadith" role="switch" aria-label="حديث اليوم"><span></span></button></div>';
     var sal = reminders.salawat;
     html += '<div class="reminder-row"><div class="grow"><div class="setting-name">الصلاة على النبي</div>' +
       '<div class="muted small">تذكير دوري، وساعات الهدوء من ' + sal.quietStart + ' إلى ' + sal.quietEnd + '</div></div>' +
@@ -1148,6 +1262,39 @@ var savedCustom = load('adhanCustom', null);
 if (savedCustom && savedCustom.name) $('adhan-custom-name').textContent = '— ' + savedCustom.name;
 $('qibla-start').addEventListener('click', startCompass);
 renderReminders();
+    $('monthly-copy').addEventListener('click', function (e) { copyWithFeedback(e.currentTarget, monthlyText()); });
+    $('monthly-share').addEventListener('click', function () {
+      window.HisnNative.shareText('مواقيت الشهر', monthlyText()).catch(function () {
+        window.HisnNative.copyText(monthlyText()).then(function () { toast('اتنسخ الجدول ✓'); });
+      });
+    });
+    $('backup-export').addEventListener('click', function () {
+      var data = { settings: settings, progress: progress, doneSets: doneSets, favorites: favorites,
+        custom: customAdhkar, tasbih: tasbih, prayer: prayerCfg, alarms: alarms,
+        reminders: reminders, prayerLog: prayerLog };
+      var blob = new window.Blob([JSON.stringify(L.makeBackup(data), null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = window.URL.createObjectURL(blob);
+      a.download = 'hisni-backup-' + todayKey() + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { window.URL.revokeObjectURL(a.href); }, 4000);
+      toast('اتصدّرت النسخة الاحتياطية');
+    });
+    $('backup-import').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var reader2 = new window.FileReader();
+      reader2.onload = function () {
+        var data = null;
+        try { data = L.parseBackup(JSON.parse(reader2.result)); } catch { data = null; }
+        if (!data) { toast('الملف ده مش نسخة احتياطية من حِصْني'); return; }
+        ['settings','progress','doneSets','favorites','custom','tasbih','prayer','alarms','reminders','prayerLog']
+          .forEach(function (k) { if (data[k] !== undefined) save(k, data[k]); });
+        toast('اترجعت النسخة، بنعيد تحميل التطبيق');
+        setTimeout(function () { window.location.reload(); }, 900);
+      };
+      reader2.readAsText(f);
+    });
     $('btn-chapters-back').innerHTML = ICONS.back;
     $('btn-chapters-back').addEventListener('click', function () { showView('home'); });
     renderReminders(); renderAlarms(); initAlarmForm();

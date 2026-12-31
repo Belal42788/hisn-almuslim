@@ -294,7 +294,33 @@
     return [{ hour: t.hour, minute: t.minute }];
   }
 
+  // حديث اليوم: اختيار ثابت لكل يوم من كل أذكار الكتاب
+  function dailyIndex(total, date) {
+    if (!total) return 0;
+    var d = new Date(date || new Date()); d.setHours(12, 0, 0, 0);
+    var days = Math.floor(d.getTime() / 86400000);
+    return ((days % total) + total) % total;
+  }
+  // سلسلة الصلوات الخمس: أيام اكتملت فيها الخمس
+  function prayerStreak(log, today) {
+    var full = Object.keys(log || {}).filter(function (d) {
+      return ['fajr','dhuhr','asr','maghrib','isha'].every(function (k) { return (log[d] || []).indexOf(k) !== -1; });
+    });
+    return computeStreak(full, today);
+  }
+  function makeBackup(data, now) {
+    return { app: 'hisni', version: 1, exportedAt: (now || new Date()).toISOString(), data: data || {} };
+  }
+  function parseBackup(obj) {
+    if (!obj || obj.app !== 'hisni' || !obj.data || typeof obj.data !== 'object') return null;
+    return obj.data;
+  }
+
   return {
+    dailyIndex: dailyIndex,
+    prayerStreak: prayerStreak,
+    makeBackup: makeBackup,
+    parseBackup: parseBackup,
     iqamaMinutesFor: iqamaMinutesFor,
     alarmSchedule: alarmSchedule,
     hijriParts: hijriParts,

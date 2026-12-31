@@ -70,6 +70,16 @@
     <span class="head-count" id="chapters-count"></span>
   </header>
   <section class="section">
+    <article class="hadith-card" id="hadith-card" role="button" tabindex="0" aria-label="افتح باب حديث اليوم">
+      <div class="hadith-head"><span class="hadith-tag">حديث اليوم من حصن المسلم</span><span class="hadith-when" id="hadith-when"></span></div>
+      <p class="hadith-text" id="hadith-text"></p>
+      <div class="hadith-meta"><span id="hadith-chapter"></span><span id="hadith-source"></span></div>
+      <div class="hadith-actions">
+        <button class="mini-btn" id="hadith-copy" type="button">نسخ</button>
+        <button class="mini-btn" id="hadith-share" type="button">مشاركة</button>
+        <span class="hadith-open">افتح الباب ‹</span>
+      </div>
+    </article>
     <div id="chapters" class="chapters"></div>
     <div class="rule" aria-hidden="true"><i></i></div>
     <footer class="foot">أذكار من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني رحمه الله</footer>
@@ -90,10 +100,16 @@
 
   <div id="reader-body">
     <article class="dhikr-card" id="dhikr-card" role="button" tabindex="0" aria-label="المس للعد">
+      <div class="dhikr-repeat" id="dhikr-repeat"></div>
       <p class="dhikr-text" id="dhikr-text"></p>
       <p class="dhikr-source" id="dhikr-source"></p>
       <div class="explain-box hidden" id="explain-box"></div>
     </article>
+    <div class="reader-tools">
+      <button class="tool-btn" id="tool-copy" type="button"></button>
+      <button class="tool-btn" id="tool-share" type="button"></button>
+      <button class="tool-btn" id="tool-fav" type="button"></button>
+    </div>
     <div class="counter-row">
       <button class="nav-arrow" id="btn-prev" aria-label="الذكر السابق"></button>
       <div class="counter-pill" id="counter-pill">
@@ -169,6 +185,16 @@
       <div class="muted" id="prayer-next-at"></div>
     </div>
     <div id="prayer-list" style="margin-top:16px"></div>
+    <div class="section-head" style="margin-top:26px"><h2>متابعة صلوات اليوم</h2><span class="muted" id="prayer-track-stat"></span></div>
+    <div class="track-box">
+      <div class="track-row" id="prayer-track"></div>
+      <div class="track-week" id="prayer-track-week"></div>
+      <p class="muted small">علّم على الصلاة بعد ما تصليها، والسلسلة بتتحسب بالأيام اللي اكتملت فيها الخمس.</p>
+    </div>
+    <div class="section-head" style="margin-top:26px"><h2>جدول مواقيت الشهر</h2>
+      <span><button class="mini-btn" id="monthly-copy" type="button">نسخ</button>
+      <button class="mini-btn" id="monthly-share" type="button">مشاركة</button></span></div>
+    <div class="monthly-box" id="monthly-box"></div>
     <button class="btn primary mosques-btn" id="nearby-mosques">المساجد القريبة مني</button>
     <p class="muted small mosques-note">هيفتح تطبيق الخرائط ويبحث عن «مسجد» قريب من مكانك.</p>
     <div class="section-head" style="margin-top:26px"><h2>مواقيت أشهر مدن العالم</h2></div>
@@ -374,6 +400,17 @@
         </select>
         <button class="btn primary" type="submit">ضيف المنبه</button>
       </form>
+    </div>
+    <div class="section-head" style="margin-top:26px"><h2>النسخ الاحتياطي</h2></div>
+    <div class="setting-card">
+      <div class="setting-row col">
+        <div class="setting-name">حفظ نسخة من بياناتك</div>
+        <div class="muted small">الإعدادات والمفضلة والأذكار الخاصة والتقدم والمنبهات ومتابعة الصلاة، في ملف واحد تقدر ترجعه أي وقت.</div>
+        <div class="row-2">
+          <button class="btn primary" id="backup-export" type="button">تصدير نسخة</button>
+          <label class="btn backup-import-label">استيراد نسخة<input type="file" id="backup-import" accept="application/json,.json" hidden></label>
+        </div>
+      </div>
     </div>
     <p class="muted small center" id="about-line"></p>
   </section>

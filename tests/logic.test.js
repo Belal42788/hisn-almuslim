@@ -208,3 +208,16 @@ test('alarm schedule: daily, specific days, once', () => {
   assert.deepEqual(L.alarmSchedule({ on: false, time: '06:30', repeat: 'daily' }, now), []);
   assert.deepEqual(L.alarmSchedule({ on: true, time: '07:00', repeat: 'once', date: '2026-12-01' }, now), []);
 });
+
+test('hadith of day, prayer streak, backup roundtrip', () => {
+  assert.equal(L.dailyIndex(302, new Date(2026, 11, 31, 8)), L.dailyIndex(302, new Date(2026, 11, 31, 23)));
+  assert.notEqual(L.dailyIndex(302, new Date(2026, 11, 31)), L.dailyIndex(302, new Date(2027, 0, 1)));
+  const all = ['fajr','dhuhr','asr','maghrib','isha'];
+  const log = { '2026-12-30': all, '2026-12-31': all.slice(0, 4) };
+  assert.equal(L.prayerStreak(log, new Date(2026, 11, 31)), 1);
+  log['2026-12-31'] = all;
+  assert.equal(L.prayerStreak(log, new Date(2026, 11, 31)), 2);
+  const b = L.makeBackup({ settings: { dark: true } }, new Date(2026, 11, 31));
+  assert.deepEqual(L.parseBackup(b), { settings: { dark: true } });
+  assert.equal(L.parseBackup({ app: 'x', data: {} }), null);
+});

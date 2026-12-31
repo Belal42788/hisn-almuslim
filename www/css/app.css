@@ -491,3 +491,47 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .day-chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:13.5px;cursor:pointer}
 .day-chip.on{background:var(--teal);color:#fff;border-color:var(--teal)}
 @media (prefers-reduced-motion: reduce){.calibrate-phone{display:none}}
+
+/* v0.21: حديث اليوم ومتابعة الصلاة والجدول الشهري وقارئ أوضح */
+.hadith-card{background:linear-gradient(145deg,var(--pale),var(--card));border:1px solid var(--turq);
+  border-radius:20px;padding:16px 18px;margin:8px 0 14px;cursor:pointer}
+.hadith-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.hadith-tag{background:var(--teal);color:#fff;border-radius:999px;padding:3px 13px;font-size:12.5px;font-weight:700}
+.hadith-when{color:var(--emerald);font-size:13px;font-weight:700}
+.hadith-text{font-family:var(--font-dhikr);font-size:23px;line-height:2;text-align:center;margin:10px 0 6px;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.hadith-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;line-height:1.8}
+.hadith-actions{display:flex;align-items:center;gap:8px;margin-top:12px}
+.hadith-open{margin-inline-start:auto;color:var(--teal);font-weight:700;font-size:13.5px}
+.dhikr-repeat{display:table;margin:0 auto 10px;background:var(--pale);color:var(--emerald);
+  border-radius:999px;padding:3px 16px;font-size:13px;font-weight:700}
+.reader-tools{display:flex;gap:9px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.tool-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);
+  color:var(--emerald);border-radius:999px;padding:9px 18px;font-size:14.5px;font-weight:700;min-height:44px}
+.tool-btn svg{width:19px;height:19px}
+.tool-btn.active{color:var(--gold);border-color:var(--gold)}
+.tool-btn.copied,.mini-btn.copied{background:var(--teal);color:#fff;border-color:var(--teal)}
+.counter-pill{position:relative;background:conic-gradient(rgba(255,255,255,.45) var(--p,0%),transparent var(--p,0%)),
+  linear-gradient(135deg,#2ea79b,#0b7a5e)}
+.track-box,.monthly-box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.track-row{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.track-btn{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--line);
+  background:var(--bg);border-radius:15px;padding:11px 2px;font-size:14px;font-weight:700;color:var(--muted2);min-width:0}
+.track-check{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:#fff}
+.track-check svg{width:15px;height:15px}
+.track-btn.on{background:var(--pale);border-color:var(--turq);color:var(--emerald)}
+.track-btn.on .track-check{background:var(--teal);border-color:var(--teal)}
+.track-week{display:flex;justify-content:space-between;margin-top:15px;padding:0 4px}
+.track-day{text-align:center;color:var(--muted);font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.track-day i{width:11px;height:11px;border-radius:50%;background:var(--gold-soft)}
+.track-day i.part{background:var(--gold)} .track-day i.full{background:var(--teal)}
+.monthly-box{max-height:330px;overflow-y:auto;padding:8px 14px}
+.monthly-head,.monthly-row{display:grid;grid-template-columns:.7fr repeat(5,1fr);gap:4px;text-align:center;
+  padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;min-width:0}
+.monthly-head{font-weight:700;color:var(--emerald);position:sticky;top:0;background:var(--card)}
+.monthly-row.today{background:var(--pale);border-radius:10px;font-weight:700;color:var(--emerald)}
+.backup-import-label{cursor:pointer}
+@media (max-width:380px){.track-btn{font-size:12.5px}.hadith-text{font-size:21px}.tool-btn{padding:8px 13px}}
+.reader-tools{flex-wrap:nowrap;gap:7px}
+.tool-btn{padding:8px 13px;font-size:13.5px;white-space:nowrap}
+.dhikr-card{max-height:52vh}
