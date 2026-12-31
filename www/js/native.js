@@ -41,25 +41,47 @@
    * داخل الأندرويد: LocalNotifications. في الويب: لا جدولة حقيقية والتنبيه يعمل
    * فقط والتطبيق مفتوح (يُعلَن ذلك للمستخدم صراحة في الواجهة).
    */
+  /* قنوات أندرويد لكل صوت: صوت القناة ثابت بعد إنشائها، فكل صوت له قناته */
+  var CHANNELS = [
+    { id: 'hisn_adhan1', name: 'الأذان — صوت 1', sound: 'adhan1.mp3', importance: 5, visibility: 1 },
+    { id: 'hisn_adhan2', name: 'الأذان — صوت 2', sound: 'adhan2.mp3', importance: 5, visibility: 1 },
+    { id: 'hisn_chime', name: 'نغمة تنبيه', sound: 'chime.wav', importance: 4, visibility: 1 },
+    { id: 'hisn_iqama', name: 'تنبيه الإقامة', sound: 'iqama.wav', importance: 4, visibility: 1 },
+    { id: 'hisn_quiet', name: 'تنبيهات صامتة', importance: 3, visibility: 1 }
+  ];
+  function ensureChannels(ln) {
+    if (!ln.createChannel) return Promise.resolve();
+    return Promise.all(CHANNELS.map(function (c) {
+      return ln.createChannel(c).catch(function () {});
+    }));
+  }
+
   function scheduleDaily(items, atItems) {
     var ln = plugin('LocalNotifications');
     if (!ln) return Promise.resolve({ native: false, scheduled: 0 });
     atItems = atItems || [];
     return ln.requestPermissions().then(function (perm) {
       if (perm.display !== 'granted') return { native: true, scheduled: 0, denied: true };
+      return ensureChannels(ln).then(function () {
       return ln.getPending().then(function (pending) {
         var cancel = pending.notifications.length
           ? ln.cancel({ notifications: pending.notifications.map(function (n) { return { id: n.id }; }) })
           : Promise.resolve();
         return cancel.then(function () {
           var all = items.map(function (it) {
+            var on = { hour: it.hour, minute: it.minute };
+            if (it.weekday) on.weekday = it.weekday;
             return {
               id: it.id, title: it.title, body: it.body,
-              schedule: { on: { hour: it.hour, minute: it.minute }, allowWhileIdle: true }
+              channelId: it.channelId || 'hisn_chime',
+              extra: it.extra || {},
+              schedule: { on: on, allowWhileIdle: true }
             };
           }).concat(atItems.map(function (it) {
             return {
               id: it.id, title: it.title, body: it.body,
+              channelId: it.channelId || 'hisn_chime',
+              extra: it.extra || {},
               schedule: { at: it.at, allowWhileIdle: true }
             };
           }));
@@ -68,6 +90,17 @@
             .then(function () { return { native: true, scheduled: all.length }; });
         });
       });
+      });
+    });
+  }
+
+  /* الضغط على إشعار يفتح القسم المناسب (extra.target) */
+  function onNotificationTap(handler) {
+    var ln = plugin('LocalNotifications');
+    if (!ln || !ln.addListener) return;
+    ln.addListener('localNotificationActionPerformed', function (action) {
+      var extra = action && action.notification && action.notification.extra;
+      if (extra && extra.target) handler(extra.target);
     });
   }
 
@@ -94,6 +127,7 @@
     shareText: shareText,
     copyText: copyText,
     scheduleDaily: scheduleDaily,
+    onNotificationTap: onNotificationTap,
     onDeepLink: onDeepLink
   };
 })();

@@ -193,11 +193,15 @@
         <svg viewBox="0 0 220 120" class="calibrate-svg" aria-hidden="true">
           <path d="M110 60 C80 20 30 20 30 60 C30 100 80 100 110 60 C140 20 190 20 190 60 C190 100 140 100 110 60 Z"
             fill="none" stroke="#2ea79b" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 10"/>
-          <g transform="rotate(-18 110 60)">
-            <rect x="98" y="38" width="24" height="44" rx="5" fill="#0b5c48"/>
-            <rect x="101.5" y="43" width="17" height="30" rx="2" fill="#fdfaf2"/>
-            <circle cx="110" cy="58" r="5" fill="none" stroke="#c9a86a" stroke-width="2"/>
-            <path d="M110 54v-3M107.5 57 110 54l2.5 3" stroke="#c9a86a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <g class="calibrate-phone">
+            <animateMotion dur="4.5s" repeatCount="indefinite"
+              path="M110 60 C80 20 30 20 30 60 C30 100 80 100 110 60 C140 20 190 20 190 60 C190 100 140 100 110 60 Z"/>
+            <g transform="rotate(-18)">
+              <rect x="-12" y="-22" width="24" height="44" rx="5" fill="#0b5c48"/>
+              <rect x="-8.5" y="-17" width="17" height="30" rx="2" fill="#fdfaf2"/>
+              <circle cx="0" cy="-2" r="5" fill="none" stroke="#c9a86a" stroke-width="2"/>
+              <path d="M0 -6v-3M-2.5 -3 0 -6l2.5 3" stroke="#c9a86a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            </g>
           </g>
         </svg>
         <div class="calibrate-title">ضبط دقة البوصلة</div>
@@ -240,6 +244,35 @@
       <div class="setting-row">
         <div><div class="setting-name">تنبيه الأذان</div><div class="muted small">إشعار عند دخول وقت كل صلاة</div></div>
         <button class="switch" id="prayer-adhan-on" role="switch" aria-label="تنبيه الأذان"><span></span></button>
+      </div>
+      <div class="setting-row col">
+        <div class="setting-name">صوت الأذان</div>
+        <div class="row-2">
+          <select id="prayer-adhan-sound">
+            <option value="adhan1">الأذان الأول</option>
+            <option value="adhan2">الأذان الثاني</option>
+            <option value="chime">نغمة تنبيه هادية</option>
+            <option value="none">من غير صوت</option>
+          </select>
+          <button class="btn" id="adhan-preview" type="button">اسمع الصوت</button>
+        </div>
+        <div class="muted small">الأصوات بترخيص حر CC0 من ويكيميديا. تقدر كمان تختار ملف صوت من جهازك للمعاينة والتشغيل جوه التطبيق:
+          <label class="file-label">اختيار ملف<input type="file" id="adhan-custom-file" accept="audio/*" hidden></label>
+          <span id="adhan-custom-name"></span></div>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-name">تنبيه الإقامة</div><div class="muted small">إشعار بعد الأذان بوقت تختاره</div></div>
+        <button class="switch" id="prayer-iqama-on" role="switch" aria-label="تنبيه الإقامة"><span></span></button>
+      </div>
+      <div class="setting-row col">
+        <div class="setting-name">الإقامة بعد الأذان</div>
+        <select id="prayer-iqama-minutes">
+          <option value="5">5 دقائق</option><option value="10">10 دقائق</option>
+          <option value="15">15 دقيقة</option><option value="20">20 دقيقة</option>
+          <option value="25">25 دقيقة</option><option value="30">30 دقيقة</option>
+        </select>
+        <div class="muted small">أو وقت مختلف لكل صلاة (0 يعني الوقت العام اللي فوق):</div>
+        <div id="iqama-per"></div>
       </div>
       <div class="setting-row col">
         <div class="setting-name">تذكير قبل الصلاة</div>
@@ -314,6 +347,34 @@
     <div class="section-head" style="margin-top:26px"><h2 data-i18n="reminders">التنبيهات</h2></div>
     <div class="setting-card" id="reminders-card"></div>
     <div class="note-box" id="reminders-note"></div>
+    <div class="section-head" style="margin-top:26px"><h2>المنبهات</h2></div>
+    <div class="setting-card" id="alarms-card"></div>
+    <div class="setting-card" style="margin-top:14px">
+      <form id="alarm-form" class="alarm-form">
+        <div class="setting-name">منبه جديد باسمك</div>
+        <input type="text" id="alarm-name" placeholder="اسم المنبه، زي: أذكار الصباح" maxlength="60" required>
+        <div class="row-2">
+          <input type="time" id="alarm-time" value="06:00" required>
+          <select id="alarm-repeat">
+            <option value="daily">كل يوم</option>
+            <option value="days">أيام معينة</option>
+            <option value="once">مرة واحدة</option>
+          </select>
+        </div>
+        <div class="day-chips hidden" id="alarm-days"></div>
+        <input type="date" id="alarm-date" class="hidden">
+        <select id="alarm-target">
+          <option value="">يفتح التطبيق بس</option>
+          <option value="morning">يفتح أذكار الصباح</option>
+          <option value="evening">يفتح أذكار المساء</option>
+          <option value="sleep">يفتح أذكار النوم</option>
+          <option value="waking">يفتح أذكار الاستيقاظ</option>
+          <option value="tasbih">يفتح السبحة</option>
+          <option value="prayer">يفتح مواقيت الصلاة</option>
+        </select>
+        <button class="btn primary" type="submit">ضيف المنبه</button>
+      </form>
+    </div>
     <p class="muted small center" id="about-line"></p>
   </section>
 </main>

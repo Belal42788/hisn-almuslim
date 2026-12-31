@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.19.0';
+  var VERSION = '0.20.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -22,8 +22,9 @@
   var tasbih = load('tasbih', null); // {day, total, name, target, byName:{}}
   var prayerCfg = Object.assign({
     country: 'مصر', city: 'القاهرة', lat: 30.0444, lng: 31.2357, tz: 2, method: 'egypt', asrFactor: 1,
-    adhanOn: true, beforeMinutes: 10
+    adhanOn: true, beforeMinutes: 10, adhanSound: 'adhan1', iqamaOn: true, iqamaMinutes: 15, iqamaPer: {}
   }, load('prayer', {}));
+  var alarms = load('alarms', []); // [{id,name,time,repeat,days,date,target,on}]
   var reminders = Object.assign({
     morning: { on: true, time: '06:00' }, evening: { on: true, time: '17:00' },
     sleep: { on: false, time: '22:30' }, waking: { on: false, time: '05:30' },
@@ -557,6 +558,24 @@
     $('prayer-asr').value = String(prayerCfg.asrFactor);
     $('prayer-before').value = String(prayerCfg.beforeMinutes);
     $('prayer-adhan-on').classList.toggle('on', prayerCfg.adhanOn);
+    $('prayer-adhan-sound').value = prayerCfg.adhanSound || 'adhan1';
+    $('prayer-iqama-on').classList.toggle('on', !!prayerCfg.iqamaOn);
+    $('prayer-iqama-minutes').value = String(prayerCfg.iqamaMinutes || 15);
+    $('iqama-per').innerHTML = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].map(function (k) {
+      var v = (prayerCfg.iqamaPer && prayerCfg.iqamaPer[k]) || 0;
+      return '<div class="iqama-row"><span>' + PRAYER_NAMES[k] + '</span>' +
+        '<select data-iqama-per="' + k + '">' +
+        [0, 5, 10, 15, 20, 25, 30].map(function (m) {
+          return '<option value="' + m + '"' + (m === v ? ' selected' : '') + '>' + (m === 0 ? 'الوقت العام' : m + ' دقيقة') + '</option>';
+        }).join('') + '</select></div>';
+    }).join('');
+    Array.prototype.forEach.call($('iqama-per').querySelectorAll('[data-iqama-per]'), function (sel) {
+      sel.addEventListener('change', function () {
+        prayerCfg.iqamaPer = prayerCfg.iqamaPer || {};
+        prayerCfg.iqamaPer[sel.dataset.iqamaPer] = +sel.value;
+        savePrayerCfg();
+      });
+    });
     renderQibla();
     renderHijri();
     clearInterval(prayerTimer);
@@ -577,10 +596,16 @@
         var at = new Date(date); at.setHours(0, 0, 0, 0);
         at.setMinutes(Math.round(times[k] * 60));
         if (at > new Date()) {
-          items.push({ id: id++, title: 'حان وقت صلاة ' + PRAYER_NAMES[k], body: 'الله أكبر، حان الآن وقت صلاة ' + PRAYER_NAMES[k] + ' في ' + prayerCfg.city, at: at });
+          var chan = prayerCfg.adhanSound === 'none' ? 'hisn_quiet' : 'hisn_' + (prayerCfg.adhanSound || 'adhan1');
+          items.push({ id: id++, title: 'حان وقت صلاة ' + PRAYER_NAMES[k], body: 'الله أكبر، حان الآن وقت صلاة ' + PRAYER_NAMES[k] + ' في ' + prayerCfg.city, at: at, channelId: chan, extra: { target: 'prayer' } });
           if (prayerCfg.beforeMinutes > 0) {
             var before = new Date(at.getTime() - prayerCfg.beforeMinutes * 60000);
-            if (before > new Date()) items.push({ id: id++, title: 'صلاة ' + PRAYER_NAMES[k] + ' قربت', body: 'باقي ' + prayerCfg.beforeMinutes + ' دقائق على صلاة ' + PRAYER_NAMES[k], at: before });
+            if (before > new Date()) items.push({ id: id++, title: 'صلاة ' + PRAYER_NAMES[k] + ' قربت', body: 'باقي ' + prayerCfg.beforeMinutes + ' دقائق على صلاة ' + PRAYER_NAMES[k], at: before, channelId: 'hisn_chime', extra: { target: 'prayer' } });
+          }
+          var iq = L.iqamaMinutesFor(prayerCfg, k);
+          if (iq > 0) {
+            var iqAt = new Date(at.getTime() + iq * 60000);
+            if (iqAt > new Date()) items.push({ id: id++, title: 'إقامة صلاة ' + PRAYER_NAMES[k], body: 'حان وقت إقامة صلاة ' + PRAYER_NAMES[k] + '، قوموا إلى صلاتكم', at: iqAt, channelId: 'hisn_iqama', extra: { target: 'prayer' } });
           }
         }
       });
@@ -800,6 +825,7 @@
     var target = m[1];
     if (target === 'morning' || target === 'evening') openReader(target);
     else if (target === 'wird') openReader(L.wirdForHour(new Date().getHours()));
+    else if (target === 'sleep' || target === 'waking') openReader(target);
     else if (target === 'tasbih' || target === 'prayer') showView(target);
   }
 
@@ -815,7 +841,7 @@
     REMINDER_DEFS.forEach(function (def, i) {
       var r = reminders[def.key];
       var t = r.on && L.parseTime(r.time);
-      if (t) items.push({ id: 100 + i, title: def.name, body: def.body, hour: t.hour, minute: t.minute });
+      if (t) items.push({ id: 100 + i, title: def.name, body: def.body, hour: t.hour, minute: t.minute, channelId: 'hisn_chime', extra: { target: def.key } });
     });
     if (reminders.salawat.on) {
       var qs = L.parseTime(reminders.salawat.quietStart);
@@ -824,15 +850,29 @@
         intervalMinutes: reminders.salawat.interval,
         quietStart: qs ? qs.hour : 23, quietEnd: qe ? qe.hour : 6
       }).forEach(function (slot, i) {
-        items.push({ id: 200 + i, title: 'صلِّ على محمد', body: 'اللهم صلِّ وسلم على نبينا محمد', hour: slot.hour, minute: slot.minute });
+        items.push({ id: 200 + i, title: 'صلِّ على محمد', body: 'اللهم صلِّ وسلم على نبينا محمد', hour: slot.hour, minute: slot.minute, channelId: 'hisn_chime', extra: { target: 'tasbih' } });
       });
     }
     return items;
   }
+  function alarmItems() {
+    var daily = [], at = [], id = 7000;
+    alarms.forEach(function (a) {
+      L.alarmSchedule(a, new Date()).forEach(function (slot) {
+        var item = { id: id++, title: a.name, body: 'منبهك: ' + a.name, channelId: 'hisn_chime', extra: { target: a.target || '' } };
+        if (slot.at) { item.at = slot.at; at.push(item); }
+        else { item.hour = slot.hour; item.minute = slot.minute; item.weekday = slot.weekday; daily.push(item); }
+      });
+    });
+    return { daily: daily, at: at };
+  }
   function applyReminders() {
     save('reminders', reminders);
+    save('alarms', alarms);
     var items = buildReminderItems();
-    window.HisnNative.scheduleDaily(items, prayerNotificationItems().concat(fastingFridayItems())).then(function (res) {
+    var al = alarmItems();
+    window.HisnNative.scheduleDaily(items.concat(al.daily),
+      prayerNotificationItems().concat(fastingFridayItems()).concat(al.at)).then(function (res) {
       if (res.denied) toast('إذن التنبيهات مرفوض، فعّله من إعدادات التليفون');
       else if (res.native) toast('اتظبطت التنبيهات');
     }).catch(function () {});
@@ -881,6 +921,70 @@
     $('salawat-interval').addEventListener('change', function (e) { reminders.salawat.interval = +e.target.value; applyReminders(); });
     $('quiet-start').addEventListener('change', function (e) { reminders.salawat.quietStart = e.target.value; renderReminders(); applyReminders(); });
     $('quiet-end').addEventListener('change', function (e) { reminders.salawat.quietEnd = e.target.value; renderReminders(); applyReminders(); });
+  }
+
+  /* ---------- المنبهات العامة ---------- */
+  var DAY_NAMES = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  function alarmRepeatText(a) {
+    if (a.repeat === 'once') return 'مرة واحدة' + (a.date ? ' — ' + a.date : '');
+    if (a.repeat === 'days' && a.days && a.days.length) {
+      return a.days.slice().sort().map(function (d) { return DAY_NAMES[d]; }).join('، ');
+    }
+    return 'كل يوم';
+  }
+  function renderAlarms() {
+    var card = $('alarms-card');
+    if (!alarms.length) {
+      card.innerHTML = '<div class="muted small" style="padding:6px 0">لسه ما عملتش منبهات. المنبهات الجاهزة فوق (الصباح والمساء والنوم والاستيقاظ والصلاة على النبي)، أو اعمل منبه باسمك تحت.</div>';
+      return;
+    }
+    card.innerHTML = alarms.map(function (a) {
+      return '<div class="reminder-row"><div class="grow"><div class="setting-name">' + esc(a.name) + '</div>' +
+        '<div class="muted small">' + esc(a.time) + ' — ' + esc(alarmRepeatText(a)) + '</div></div>' +
+        '<button class="mini-btn danger" data-alarm-del="' + a.id + '">حذف</button>' +
+        '<button class="switch' + (a.on ? ' on' : '') + '" data-alarm-on="' + a.id + '" role="switch" aria-label="' + esc(a.name) + '"><span></span></button></div>';
+    }).join('');
+    Array.prototype.forEach.call(card.querySelectorAll('[data-alarm-on]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var a = alarms.find(function (x) { return String(x.id) === btn.dataset.alarmOn; });
+        if (a) { a.on = !a.on; renderAlarms(); applyReminders(); }
+      });
+    });
+    Array.prototype.forEach.call(card.querySelectorAll('[data-alarm-del]'), function (btn) {
+      btn.addEventListener('click', function () {
+        alarms = alarms.filter(function (x) { return String(x.id) !== btn.dataset.alarmDel; });
+        renderAlarms(); applyReminders();
+      });
+    });
+  }
+  function initAlarmForm() {
+    var daysBox = $('alarm-days');
+    daysBox.innerHTML = DAY_NAMES.map(function (d, i) {
+      return '<button type="button" class="day-chip" data-day="' + i + '">' + d + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(daysBox.querySelectorAll('.day-chip'), function (chip) {
+      chip.addEventListener('click', function () { chip.classList.toggle('on'); });
+    });
+    $('alarm-repeat').addEventListener('change', function (e) {
+      daysBox.classList.toggle('hidden', e.target.value !== 'days');
+      $('alarm-date').classList.toggle('hidden', e.target.value !== 'once');
+    });
+    $('alarm-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = $('alarm-name').value.trim();
+      if (!name) return;
+      var repeat = $('alarm-repeat').value;
+      var days = Array.prototype.filter.call(daysBox.querySelectorAll('.day-chip.on'), function () { return true; })
+        .map(function (c) { return +c.dataset.day; });
+      if (repeat === 'days' && !days.length) { toast('اختار يوم واحد على الأقل'); return; }
+      alarms.push({
+        id: Date.now(), name: name, time: $('alarm-time').value, repeat: repeat,
+        days: days, date: $('alarm-date').value || '', target: $('alarm-target').value, on: true
+      });
+      $('alarm-name').value = '';
+      renderAlarms(); applyReminders();
+      toast('اتضاف المنبه: ' + name);
+    });
   }
 
   /* ---------- الإعدادات ---------- */
@@ -1014,11 +1118,40 @@ $('prayer-method').addEventListener('change', function (e) { prayerCfg.method = 
 $('prayer-asr').addEventListener('change', function (e) { prayerCfg.asrFactor = +e.target.value; savePrayerCfg(); });
 $('prayer-before').addEventListener('change', function (e) { prayerCfg.beforeMinutes = +e.target.value; savePrayerCfg(); });
 $('prayer-adhan-on').addEventListener('click', function () { prayerCfg.adhanOn = !prayerCfg.adhanOn; savePrayerCfg(); });
+$('prayer-adhan-sound').addEventListener('change', function (e) { prayerCfg.adhanSound = e.target.value; savePrayerCfg(); });
+$('prayer-iqama-on').addEventListener('click', function () { prayerCfg.iqamaOn = !prayerCfg.iqamaOn; savePrayerCfg(); });
+$('prayer-iqama-minutes').addEventListener('change', function (e) { prayerCfg.iqamaMinutes = +e.target.value; savePrayerCfg(); });
+var previewAudio = null;
+$('adhan-preview').addEventListener('click', function () {
+  var custom = load('adhanCustom', null);
+  var src = custom && custom.data ? custom.data
+    : 'audio/' + (prayerCfg.adhanSound === 'none' ? 'chime.wav' : (prayerCfg.adhanSound || 'adhan1') + (prayerCfg.adhanSound === 'chime' ? '.wav' : '.mp3'));
+  if (previewAudio) { previewAudio.pause(); previewAudio = null; $('adhan-preview').textContent = 'اسمع الصوت'; return; }
+  previewAudio = new window.Audio(src);
+  previewAudio.addEventListener('ended', function () { previewAudio = null; $('adhan-preview').textContent = 'اسمع الصوت'; });
+  previewAudio.play().catch(function () { toast('تعذّر تشغيل الصوت هنا'); });
+  $('adhan-preview').textContent = 'إيقاف';
+});
+$('adhan-custom-file').addEventListener('change', function (e) {
+  var f = e.target.files && e.target.files[0];
+  if (!f) return;
+  if (f.size > 3 * 1024 * 1024) { toast('الملف كبير، اختار ملف أصغر من 3 ميجا'); return; }
+  var reader = new window.FileReader();
+  reader.onload = function () {
+    save('adhanCustom', { name: f.name, data: reader.result });
+    $('adhan-custom-name').textContent = '— ' + f.name;
+    toast('اتحفظ صوتك، دوس اسمع الصوت للمعاينة');
+  };
+  reader.readAsDataURL(f);
+});
+var savedCustom = load('adhanCustom', null);
+if (savedCustom && savedCustom.name) $('adhan-custom-name').textContent = '— ' + savedCustom.name;
 $('qibla-start').addEventListener('click', startCompass);
 renderReminders();
     $('btn-chapters-back').innerHTML = ICONS.back;
     $('btn-chapters-back').addEventListener('click', function () { showView('home'); });
-    renderReminders();
+    renderReminders(); renderAlarms(); initAlarmForm();
+    window.HisnNative.onNotificationTap(function (target) { routeDeepLink('hisni://' + target); });
     if (window.HisnNative.isNative) applyReminders();
     window.HisnNative.onDeepLink(routeDeepLink);
     applySettings();

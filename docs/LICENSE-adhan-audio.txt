@@ -1,0 +1,11 @@
+أصوات الأذان في حِصْني
+======================
+adhan1.mp3 — "Beautiful adhan" by Adam-synagda (own work), Wikimedia Commons
+  https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg
+  License: CC0 1.0 Universal Public Domain Dedication
+adhan2.mp3 — "The Adhan - Muslim Call to Prayer" recited by Aaqib Azeez,
+  uploaded by Atcovi (own work), Wikimedia Commons
+  https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3
+  License: CC0 1.0 Universal Public Domain Dedication
+chime.wav / iqama.wav — نغمات مولّدة برمجيًا خصيصًا لهذا التطبيق.
+التعديل الوحيد على ملفي الأذان: تطبيع مستوى الصوت (loudnorm) وتحويل الصيغة.

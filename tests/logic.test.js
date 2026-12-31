@@ -188,3 +188,23 @@ test('الشرح مقابل لترتيب البيانات والأبواب ال�
   assert.deepEqual(explain.coverage(data.sets), { explained, total: 302 });
   assert.ok(explained >= 73);
 });
+
+test('iqama minutes: per-prayer override and off switch', () => {
+  const cfg = { iqamaOn: true, iqamaMinutes: 15, iqamaPer: { fajr: 20 } };
+  assert.equal(L.iqamaMinutesFor(cfg, 'fajr'), 20);
+  assert.equal(L.iqamaMinutesFor(cfg, 'dhuhr'), 15);
+  assert.equal(L.iqamaMinutesFor({ iqamaOn: false, iqamaMinutes: 15 }, 'fajr'), 0);
+});
+
+test('alarm schedule: daily, specific days, once', () => {
+  const now = new Date(2026, 11, 31, 8, 0);
+  assert.deepEqual(L.alarmSchedule({ on: true, time: '06:30', repeat: 'daily' }, now),
+    [{ hour: 6, minute: 30 }]);
+  assert.deepEqual(L.alarmSchedule({ on: true, time: '06:30', repeat: 'days', days: [1, 4] }, now),
+    [{ hour: 6, minute: 30, weekday: 2 }, { hour: 6, minute: 30, weekday: 5 }]);
+  const once = L.alarmSchedule({ on: true, time: '07:00', repeat: 'once', date: '2027-01-02' }, now);
+  assert.equal(once.length, 1);
+  assert.equal(once[0].at.getDate(), 2);
+  assert.deepEqual(L.alarmSchedule({ on: false, time: '06:30', repeat: 'daily' }, now), []);
+  assert.deepEqual(L.alarmSchedule({ on: true, time: '07:00', repeat: 'once', date: '2026-12-01' }, now), []);
+});

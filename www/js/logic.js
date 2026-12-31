@@ -265,7 +265,38 @@
     return out;
   }
 
+  // دقائق الإقامة لصلاة: قيمة خاصة بالصلاة لو موجودة، وإلا العامة
+  function iqamaMinutesFor(cfg, key) {
+    if (!cfg || !cfg.iqamaOn) return 0;
+    var per = cfg.iqamaPer && cfg.iqamaPer[key];
+    return per > 0 ? per : (cfg.iqamaMinutes || 0);
+  }
+
+  /*
+   * مواعيد منبه عام: {time:'HH:MM', repeat:'daily'|'days'|'once', days:[0..6], date:'YYYY-MM-DD'}
+   * يرجع [{hour,minute,weekday?}] للمتكرر (weekday بأسلوب Capacitor: 1=الأحد)
+   * أو [{at:Date}] للمرة الواحدة لو لسه جاية.
+   */
+  function alarmSchedule(alarm, now) {
+    var t = parseTime(alarm && alarm.time);
+    if (!t || !alarm.on) return [];
+    if (alarm.repeat === 'once') {
+      var at = alarm.date ? new Date(alarm.date + 'T00:00:00') : new Date(now);
+      at.setHours(t.hour, t.minute, 0, 0);
+      if (!alarm.date && at <= now) at.setDate(at.getDate() + 1);
+      return at > now ? [{ at: at }] : [];
+    }
+    if (alarm.repeat === 'days' && alarm.days && alarm.days.length) {
+      return alarm.days.map(function (d) {
+        return { hour: t.hour, minute: t.minute, weekday: d + 1 };
+      });
+    }
+    return [{ hour: t.hour, minute: t.minute }];
+  }
+
   return {
+    iqamaMinutesFor: iqamaMinutesFor,
+    alarmSchedule: alarmSchedule,
     hijriParts: hijriParts,
     HIJRI_MONTHS: HIJRI_MONTHS,
     fastingDays: fastingDays,

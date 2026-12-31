@@ -483,3 +483,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .calibrate-title{font-family:var(--font-head);font-size:21px;color:var(--emerald);margin:6px 0 4px}
 .calibrate-card p{line-height:1.9;font-size:14.5px;margin:0}
 .qibla-needle{transition:transform .12s linear}
+.iqama-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
+.iqama-row select{width:150px;flex:none}
+.file-label{color:var(--teal);font-weight:700;cursor:pointer;text-decoration:underline}
+.alarm-form{display:flex;flex-direction:column;gap:10px;padding:6px 0}
+.day-chips{display:flex;flex-wrap:wrap;gap:8px}
+.day-chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:13.5px;cursor:pointer}
+.day-chip.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+@media (prefers-reduced-motion: reduce){.calibrate-phone{display:none}}
