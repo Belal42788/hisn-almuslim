@@ -683,3 +683,58 @@ html[data-theme="dark"] .prayer-hero{color:#eafff8;
   #view-home .wird-btn{font-size:14px;padding:5px 16px 5px 5px}
   #view-home .wird-btn i{width:26px;height:26px}
 }
+
+/* ---------- v0.25: تأشير «صليت» واضح وسؤال بعد الصلاة و«فاتت» ----------
+   نفس الـcolor palette: فيروزي/ذهبي/أخضر #0b5c48/عاجي، و«فاتت» هادية
+   بالذهبي الباهت من غير أحمر ولا تأنيب. */
+.track-btn{min-height:74px;gap:3px;padding:9px 2px 8px}
+.track-check{width:30px;height:30px;font-weight:800;font-size:15px}
+.track-check svg{width:17px;height:17px}
+.track-name{font-size:14.5px;line-height:1.25}
+.track-state{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.3}
+.track-btn.on .track-state{color:var(--teal)}
+.track-btn.st-due{border-color:var(--gold);background:var(--gold-soft);color:var(--ink)}
+.track-btn.st-due .track-check{border-color:var(--gold);background:var(--card)}
+.track-btn.st-due .track-state{color:#9a7b3f}
+html[data-theme="dark"] .track-btn.st-due .track-state{color:var(--gold)}
+.track-btn.st-missed{background:var(--gold-soft);border-style:dashed;border-color:var(--gold);color:var(--muted2)}
+.track-btn.st-missed .track-check{border-color:var(--gold);color:#9a7b3f;background:transparent}
+html[data-theme="dark"] .track-btn.st-missed .track-check{color:var(--gold)}
+.track-btn.st-missed .track-state{color:#9a7b3f}
+html[data-theme="dark"] .track-btn.st-missed .track-state{color:var(--gold)}
+.track-btn.st-upcoming{opacity:.75}
+.home-track-row .track-btn{min-height:66px;padding:7px 1px 6px;gap:2px}
+.home-track-row .track-check{width:25px;height:25px}
+.home-track-row .track-name{font-size:12.5px}
+.home-track-row .track-state{font-size:10.5px}
+.track-hint{text-align:center;color:var(--muted);font-size:11.5px;margin-top:7px}
+.track-ask{background:var(--pale);border:1px solid var(--turq);border-radius:15px;
+  padding:11px 13px;margin-bottom:10px;text-align:center}
+.ask-q{font-family:var(--font-head);font-size:19px;color:var(--emerald);line-height:1.5}
+.ask-q.soft{font-family:var(--font-ui);font-size:13.5px;font-weight:600;color:var(--muted2)}
+.ask-done{font-family:var(--font-head);font-size:18px;color:var(--emerald)}
+.ask-btns{display:flex;gap:9px;justify-content:center;margin-top:9px;flex-wrap:wrap}
+.ask-yes{background:var(--emerald);color:#fff;border-radius:999px;padding:9px 20px;
+  font-size:14.5px;font-weight:700;min-height:44px}
+html[data-theme="dark"] .ask-yes{background:var(--teal);color:#06231c}
+.ask-no{background:var(--card);color:var(--muted2);border:1px solid var(--line);
+  border-radius:999px;padding:9px 20px;font-size:14.5px;font-weight:700;min-height:44px}
+/* لوحة المساء بقت فاتحة زي الصباح أغمق درجة: نص مربع الصلاة غامق */
+.prayer-hero.evening{color:#0b4a3a;
+  background:linear-gradient(270deg,rgba(253,250,242,.55),rgba(253,250,242,0) 62%),
+    url('../img/wird-evening.webp') left center/cover no-repeat}
+.prayer-hero.evening .prayer-hero-tag{background:rgba(255,255,255,.78);color:#0b4a3a}
+html[data-theme="dark"] .prayer-hero{color:#eafff8;
+  background:linear-gradient(270deg,rgba(6,35,28,.55),rgba(6,35,28,.05) 62%),
+    url('../img/wird-evening.webp') left center/cover no-repeat}
+html[data-theme="dark"] .prayer-hero-tag{background:rgba(6,35,28,.55);color:#eafff8}
+[dir="ltr"] .prayer-hero.evening{
+  background:linear-gradient(90deg,rgba(253,250,242,.55),rgba(253,250,242,0) 62%),
+    url('../img/wird-evening.webp') right center/cover no-repeat}
+@media (max-height:760px){
+  .home-track-row .track-btn{min-height:58px}
+  .ask-q{font-size:17px}
+  .track-ask{padding:8px 11px;margin-bottom:8px}
+  .ask-btns{margin-top:6px}
+  .ask-yes,.ask-no{min-height:40px;padding:7px 16px}
+}

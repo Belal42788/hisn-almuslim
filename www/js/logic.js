@@ -308,6 +308,17 @@
     });
     return computeStreak(full, today);
   }
+  // حالة صلاة اليوم: done صلّاها، due وقتها دخل ولسه ما علّمش،
+  // missed اللي بعدها دخلت وهو ما علّمش، upcoming لسه ما جتش
+  function prayerTrackState(key, now, times, doneList) {
+    if ((doneList || []).indexOf(key) !== -1) return 'done';
+    var order = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+    var i = order.indexOf(key);
+    function at(k) { var d = new Date(now); d.setHours(0, 0, 0, 0); d.setMinutes(Math.round(times[k] * 60)); return d; }
+    if (now < at(key)) return 'upcoming';
+    if (i < order.length - 1 && now >= at(order[i + 1])) return 'missed';
+    return 'due';
+  }
   function makeBackup(data, now) {
     return { app: 'hisni', version: 1, exportedAt: (now || new Date()).toISOString(), data: data || {} };
   }
@@ -319,6 +330,7 @@
   return {
     dailyIndex: dailyIndex,
     prayerStreak: prayerStreak,
+    prayerTrackState: prayerTrackState,
     makeBackup: makeBackup,
     parseBackup: parseBackup,
     iqamaMinutesFor: iqamaMinutesFor,

@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.24.0';
+  var VERSION = '0.25.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -25,7 +25,8 @@
     adhanOn: true, beforeMinutes: 10, adhanSound: 'adhan1', iqamaOn: true, iqamaMinutes: 15, iqamaPer: {}
   }, load('prayer', {}));
   var alarms = load('alarms', []);
-  var prayerLog = load('prayerLog', {}); // { 'YYYY-MM-DD': ['fajr',...] } // [{id,name,time,repeat,days,date,target,on}]
+  var prayerLog = load('prayerLog', {});
+  var askLater = load('askLater', {}); // { 'YYYY-MM-DD': [key] } قال «لسه» فما نسألش تاني النهاردة // { 'YYYY-MM-DD': ['fajr',...] } // [{id,name,time,repeat,days,date,target,on}]
   var reminders = Object.assign({
     morning: { on: true, time: '06:00' }, evening: { on: true, time: '17:00' },
     sleep: { on: false, time: '22:30' }, waking: { on: false, time: '05:30' },
@@ -694,12 +695,54 @@
     save('prayerLog', prayerLog);
     renderPrayerTrack();
   }
+  var TRACK_LABEL = { done: 'صليت', due: 'صليت؟', missed: 'فاتت', upcoming: 'لسه' };
   function trackButtons(today) {
+    var now = new Date(), times = timesFor(now);
     return TRACK_KEYS.map(function (k) {
-      var on = today.indexOf(k) !== -1;
-      return '<button class="track-btn' + (on ? ' on' : '') + '" data-track="' + k + '" aria-pressed="' + on + '">' +
-        '<span class="track-check">' + (on ? ICONS.check : '') + '</span>' + PRAYER_NAMES[k] + '</button>';
+      var st = L.prayerTrackState(k, now, times, today);
+      var on = st === 'done';
+      return '<button class="track-btn st-' + st + (on ? ' on' : '') + '" data-track="' + k +
+        '" aria-pressed="' + on + '" aria-label="' + PRAYER_NAMES[k] + ' ' + TRACK_LABEL[st] + '">' +
+        '<span class="track-check">' + (on ? ICONS.check : st === 'missed' ? '!' : '') + '</span>' +
+        '<span class="track-name">' + PRAYER_NAMES[k] + '</span>' +
+        '<span class="track-state">' + TRACK_LABEL[st] + '</span></button>';
     }).join('');
+  }
+  // سؤال تشجيعي بعد دخول وقت الصلاة: «صليت الظهر النهاردة؟» صليت/لسه
+  function renderAsk(today) {
+    var now = new Date(), times = timesFor(now);
+    var due = TRACK_KEYS.find(function (k) {
+      return L.prayerTrackState(k, now, times, today) === 'due' &&
+        (askLater[todayKey()] || []).indexOf(k) === -1;
+    });
+    var missed = TRACK_KEYS.filter(function (k) {
+      return L.prayerTrackState(k, now, times, today) === 'missed';
+    });
+    var html = '';
+    if (today.length === 5) {
+      html = '<p class="ask-done">تقبّل الله منك، أكملت صلوات اليوم الخمس</p>';
+    } else if (due) {
+      html = '<p class="ask-q">صليت ' + PRAYER_NAMES[due] + ' النهاردة؟</p>' +
+        '<div class="ask-btns"><button class="ask-yes" data-ask-yes="' + due + '">صليت، الحمد لله</button>' +
+        '<button class="ask-no" data-ask-no="' + due + '">لسه</button></div>';
+    } else if (missed.length) {
+      html = '<p class="ask-q soft">' + missed.map(function (k) { return PRAYER_NAMES[k]; }).join(' و') +
+        ' فات وقتها، لو صليتها علّم «صليت» تحت</p>';
+    }
+    ['home-ask', 'prayer-ask'].forEach(function (id) {
+      var el = $(id); if (!el) return;
+      el.innerHTML = html;
+      el.classList.toggle('hidden', !html);
+      var yes = el.querySelector('[data-ask-yes]'), no = el.querySelector('[data-ask-no]');
+      if (yes) yes.addEventListener('click', function () { togglePrayerTrack(yes.dataset.askYes); });
+      if (no) no.addEventListener('click', function () {
+        var day = todayKey();
+        askLater[day] = askLater[day] || [];
+        if (askLater[day].indexOf(no.dataset.askNo) === -1) askLater[day].push(no.dataset.askNo);
+        save('askLater', askLater);
+        renderPrayerTrack();
+      });
+    });
   }
   function bindTrackRow(el) {
     if (!el) return;
@@ -710,6 +753,7 @@
   /* متابعة الصلوات في شاشة الصلاة وفي الرئيسية، من نفس السجل فمتزامنة */
   function renderPrayerTrack() {
     var today = prayerLog[todayKey()] || [];
+    renderAsk(today);
     var html = trackButtons(today);
     if ($('prayer-track')) { $('prayer-track').innerHTML = html; bindTrackRow($('prayer-track')); }
     if ($('home-track')) { $('home-track').innerHTML = html; bindTrackRow($('home-track')); }

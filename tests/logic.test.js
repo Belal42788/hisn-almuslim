@@ -221,3 +221,14 @@ test('hadith of day, prayer streak, backup roundtrip', () => {
   assert.deepEqual(L.parseBackup(b), { settings: { dark: true } });
   assert.equal(L.parseBackup({ app: 'x', data: {} }), null);
 });
+
+test('prayer track state: done, due, missed, upcoming', () => {
+  const times = { fajr: 5.3, dhuhr: 11.97, asr: 14.78, maghrib: 17.08, isha: 18.47 };
+  const at = (h, m) => new Date(2026, 11, 31, h, m);
+  assert.equal(L.prayerTrackState('dhuhr', at(10, 0), times, []), 'upcoming');
+  assert.equal(L.prayerTrackState('dhuhr', at(12, 30), times, []), 'due');
+  assert.equal(L.prayerTrackState('dhuhr', at(15, 0), times, []), 'missed');
+  assert.equal(L.prayerTrackState('dhuhr', at(15, 0), times, ['dhuhr']), 'done');
+  assert.equal(L.prayerTrackState('isha', at(23, 0), times, []), 'due');
+  assert.equal(L.prayerTrackState('fajr', at(12, 0), times, []), 'missed');
+});
