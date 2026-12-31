@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.21.0';
+  var VERSION = '0.22.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -68,12 +68,9 @@
     share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg>',
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
-    sparkle: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.9 5.8 4.2 9.1 10 10-5.8.9-9.1 4.2-10 10-.9-5.8-4.2-9.1-10-10C7.8 11.1 11.1 7.8 12 2Z"/></svg>',
-    moonStars: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 15.5A8 8 0 1 1 8.5 5a6.5 6.5 0 0 0 10.5 10.5Z"/><path d="M18.5 3.5v3M17 5h3" stroke-width="1.6"/></svg>',
     beads: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.064" cy="15.1468" r="1.558"/> <circle cx="5.0402" cy="12.5228" r="1.558"/> <circle cx="4.292" cy="8.638" r="1.558"/> <circle cx="6.3727" cy="5.2555" r="1.558"/> <circle cx="10.0013" cy="3.5232" r="1.558"/> <circle cx="14.009" cy="3.5232" r="1.558"/> <circle cx="17.6273" cy="5.2657" r="1.558"/> <circle cx="19.708" cy="8.6483" r="1.558"/> <circle cx="18.9598" cy="12.533" r="1.558"/> <circle cx="15.9258" cy="15.1468" r="1.558"/> <circle cx="12" cy="16.4895" r="1.558"/> <path d="M12 18.2422c-0.3895 1.4658 -2.542 1.4658 -3.1263 3.608"/> <path d="M12 18.2422c0.2973 1.558 -0.1948 2.3473 -0.1948 3.9975"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 4.5v15l13-7.5Z"/></svg>',
     book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16"/> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>',
-    compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>'
   };
 
@@ -1303,7 +1300,6 @@ renderReminders();
     window.HisnNative.onDeepLink(routeDeepLink);
     applySettings();
     showView('home');
-    setTimeout(function () { var sp = $('splash'); if (sp) { sp.classList.add('gone'); setTimeout(function(){ sp.remove(); }, 700); } }, 1100);
   }
 
   // واجهة صغيرة للاختبار والتصوير

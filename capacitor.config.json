@@ -2,9 +2,9 @@
   "appId": "com.belal.hisnalmuslim",
   "appName": "حِصْني",
   "webDir": "www",
-  "backgroundColor": "#0e3b2e",
+  "backgroundColor": "#f7f1e3",
   "android": { "allowMixedContent": false },
   "plugins": {
-    "LocalNotifications": { "smallIcon": "ic_stat_icon", "iconColor": "#0e3b2e" }
+    "LocalNotifications": { "smallIcon": "ic_stat_icon", "iconColor": "#0b5c48" }
   }
 }
