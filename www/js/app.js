@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.26.0';
+  var VERSION = '0.27.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -27,6 +27,7 @@
   }, load('prayer', {}));
   var alarms = load('alarms', []);
   var prayerLog = load('prayerLog', {});
+  var usage = load('usage', {}); // { tileKey: عدد مرات الفتح } لشارة «الأكثر قراءة»
   var askLater = load('askLater', {}); // { 'YYYY-MM-DD': [key] } قال «لسه» فما نسألش تاني النهاردة // { 'YYYY-MM-DD': ['fajr',...] } // [{id,name,time,repeat,days,date,target,on}]
   var reminders = Object.assign({
     morning: { on: true, time: '06:00' }, evening: { on: true, time: '17:00' },
@@ -169,6 +170,7 @@
     $('wird-streak').textContent = 'أيام وردك المتتالية: ' + arNum(streak());
     $('all-chapters-sub').textContent = arNum(SETS.length) + ' بابًا من الكتاب';
     $('all-chapters-icon').innerHTML = ICONS.book;
+    $('all-chapters-chev').innerHTML = ICONS.chev;
     $('all-chapters').onclick = function () { showView('chapters'); };
 
     renderNextPrayerChip();
@@ -203,9 +205,25 @@
     }
     return window.HisnI18n.t(t.ruqya ? 'tile_ruqya_sub' : 'tile_tasbih');
   }
+  function tileKey(t) { return t.setKey || (t.ruqya ? '__ruqya' : t.view); }
+  function mostReadKey() {
+    var best = null, bestN = 1; // الشارة من مرتين فتح فأكثر، مش من أول مرة
+    TILES.forEach(function (t) {
+      var n = usage[tileKey(t)] || 0;
+      if (n > bestN) { bestN = n; best = tileKey(t); }
+    });
+    return best;
+  }
+  function bumpUsage(key) {
+    if (!key) return;
+    usage[key] = (usage[key] || 0) + 1;
+    save('usage', usage);
+  }
   function renderTiles() {
+    var top = mostReadKey();
     $('home-tiles').innerHTML = TILES.map(function (t, i) {
-      return '<button class="tile" data-tile="' + i + '">' +
+      return '<button class="tile' + (tileKey(t) === top ? ' tile-top' : '') + '" data-tile="' + i + '">' +
+        (tileKey(t) === top ? '<span class="tile-badge">الأكثر قراءة</span>' : '') +
         '<span class="tile-med">' + TILE_ICONS[t.icon] + '</span>' +
         '<span class="tile-text"><span class="tile-label">' + esc(tileLabel(t)) + '</span>' +
         '<span class="tile-sub">' + esc(tileSub(t)) + '</span></span></button>';
@@ -215,7 +233,7 @@
         var t = TILES[+btn.dataset.tile];
         if (t.setKey) openReader(t.setKey);
         else if (t.ruqya) openReader('__ruqya');
-        else showView(t.view);
+        else { bumpUsage(t.view); showView(t.view); }
       });
     });
   }
@@ -390,6 +408,7 @@
     var set = setKey === '__favorites' ? favoritesSet() : setKey === '__custom' ? customSet() :
       setKey === '__ruqya' ? ruqyaSet() : setByKey(setKey);
     if (!set || !set.items.length) return;
+    bumpUsage(setKey);
     var state = progressOf(setKey);
     if (typeof startIndex === 'number') state = { index: startIndex, count: 0 };
     if (state.index >= set.items.length) state = { index: 0, count: 0 }; // أتمه قبل كده: ابدأ من جديد
