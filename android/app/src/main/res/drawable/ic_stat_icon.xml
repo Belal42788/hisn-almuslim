@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- أيقونة إشعارات أندرويد: silhouette أبيض على شفاف (النظام يلوّنها بـ iconColor).
+     حصن بسيط بسور مسنن وبوابة مقوسة وهلال فوقه، يبان واضح في الحجم الصغير. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="#FFFFFF">
+    <!-- الهلال -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M15.6,1.8a3.4,3.4 0 1,0 2.2,5.6a4.2,4.2 0 1,1 -2.2,-5.6z" />
+    <!-- الحصن: برجان وسور وبوابة مقوسة مفرّغة -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M3,21 L3,8 L5,8 L5,10 L7,10 L7,8 L9,8 L9,11 L15,11 L15,8 L17,8 L17,10 L19,10 L19,8 L21,8 L21,21 Z M9.8,21 L9.8,16.2 a2.2,2.2 0 0,1 4.4,0 L14.2,21 Z" />
+</vector>

@@ -74,6 +74,7 @@
             return {
               id: it.id, title: it.title, body: it.body,
               channelId: it.channelId || 'hisn_chime',
+              smallIcon: 'ic_stat_icon', largeIcon: 'ic_notification_large', iconColor: '#0b5c48',
               extra: it.extra || {},
               schedule: { on: on, allowWhileIdle: true }
             };
@@ -81,6 +82,7 @@
             return {
               id: it.id, title: it.title, body: it.body,
               channelId: it.channelId || 'hisn_chime',
+              smallIcon: 'ic_stat_icon', largeIcon: 'ic_notification_large', iconColor: '#0b5c48',
               extra: it.extra || {},
               schedule: { at: it.at, allowWhileIdle: true }
             };
