@@ -330,9 +330,15 @@
   function makeBackup(data, now) {
     return { app: 'hisni', version: 1, exportedAt: (now || new Date()).toISOString(), data: data || {} };
   }
+  var BACKUP_KEYS = ['settings','progress','doneSets','favorites','custom','tasbih','prayer','alarms','reminders','prayerLog'];
   function parseBackup(obj) {
-    if (!obj || obj.app !== 'hisni' || !obj.data || typeof obj.data !== 'object') return null;
-    return obj.data;
+    if (!obj || obj.app !== 'hisni' || !obj.data || typeof obj.data !== 'object' || Array.isArray(obj.data)) return null;
+    var out = {};
+    BACKUP_KEYS.forEach(function (k) {
+      var v = obj.data[k];
+      if (v !== undefined && v !== null && typeof v === 'object') out[k] = v;
+    });
+    return Object.keys(out).length ? out : null;
   }
 
   return {
