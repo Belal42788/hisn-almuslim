@@ -468,3 +468,18 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #view-home{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
 .qibla-needle{transition:transform .15s linear}
 .qibla-dial.aligned{border-color:var(--teal);box-shadow:0 0 0 4px var(--pale)}
+
+/* v0.19: مساجد قريبة ومدن العالم وضبط البوصلة */
+.mosques-btn{width:100%;margin-top:16px}
+.mosques-note{text-align:center;margin-top:8px}
+.world-box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 16px}
+.world-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);min-width:0}
+.world-row:last-child{border-bottom:none}
+.world-city{font-family:var(--font-head);font-size:19px;flex:none;display:flex;flex-direction:column;line-height:1.5}
+.world-times{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:flex-end;font-size:13px;color:var(--muted,#6b6252);min-width:0}
+.world-times b{color:var(--emerald);font-size:13.5px}
+.calibrate-card{margin-top:14px;background:var(--pale);border:1px solid var(--turq);border-radius:18px;padding:16px 14px;text-align:center}
+.calibrate-svg{width:min(240px,80vw);height:auto}
+.calibrate-title{font-family:var(--font-head);font-size:21px;color:var(--emerald);margin:6px 0 4px}
+.calibrate-card p{line-height:1.9;font-size:14.5px;margin:0}
+.qibla-needle{transition:transform .12s linear}

@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.18.2';
+  var VERSION = '0.19.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -21,7 +21,7 @@
   var customAdhkar = load('custom', []); // [{id, title, text, repeat}]
   var tasbih = load('tasbih', null); // {day, total, name, target, byName:{}}
   var prayerCfg = Object.assign({
-    city: 'القاهرة', lat: 30.0444, lng: 31.2357, tz: 2, method: 'egypt', asrFactor: 1,
+    country: 'مصر', city: 'القاهرة', lat: 30.0444, lng: 31.2357, tz: 2, method: 'egypt', asrFactor: 1,
     adhanOn: true, beforeMinutes: 10
   }, load('prayer', {}));
   var reminders = Object.assign({
@@ -430,16 +430,55 @@
   var PRAYER_NAMES = { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
   var METHODS = {
     egypt: { fajr: 19.5, isha: 17.5 }, mwl: { fajr: 18, isha: 17 },
-    isna: { fajr: 15, isha: 15 }, dubai: { fajr: 18.2, isha: 18.2 }
+    isna: { fajr: 15, isha: 15 }, dubai: { fajr: 18.2, isha: 18.2 },
+    makkah: { fajr: 18.5, isha: 18.5 }, turkey: { fajr: 18, isha: 17 },
+    karachi: { fajr: 18, isha: 18 }, kemenag: { fajr: 20, isha: 18 },
+    jakim: { fajr: 20, isha: 18 }
   };
-  var CITIES = [
-    { name: 'القاهرة', tz: 2, lat: 30.0444, lng: 31.2357 }, { name: 'المقطم', tz: 2, lat: 30.0128, lng: 31.3103 },
-    { name: 'الإسكندرية', tz: 2, lat: 31.2001, lng: 29.9187 }, { name: 'المنصورة', tz: 2, lat: 31.0409, lng: 31.3785 },
-    { name: 'طنطا', tz: 2, lat: 30.7865, lng: 31.0004 }, { name: 'أسيوط', tz: 2, lat: 27.1783, lng: 31.1859 },
-    { name: 'الأقصر', tz: 2, lat: 25.6872, lng: 32.6396 }, { name: 'مكة المكرمة', tz: 3, lat: 21.4225, lng: 39.8262 },
-    { name: 'المدينة المنورة', tz: 3, lat: 24.4672, lng: 39.6111 }, { name: 'الرياض', tz: 3, lat: 24.7136, lng: 46.6753 },
-    { name: 'دبي', tz: 4, lat: 25.2048, lng: 55.2708 }, { name: 'عمّان', tz: 3, lat: 31.9539, lng: 35.9106 }
+  // بلاد ومدن رئيسية: إحداثيات ومنطقة زمنية وطريقة حساب مناسبة لكل بلد
+  var COUNTRIES = [
+    { name: 'مصر', method: 'egypt', cities: [
+      { name: 'القاهرة', tz: 2, lat: 30.0444, lng: 31.2357 }, { name: 'المقطم', tz: 2, lat: 30.0128, lng: 31.3103 },
+      { name: 'الإسكندرية', tz: 2, lat: 31.2001, lng: 29.9187 }, { name: 'المنصورة', tz: 2, lat: 31.0409, lng: 31.3785 },
+      { name: 'طنطا', tz: 2, lat: 30.7865, lng: 31.0004 }, { name: 'أسيوط', tz: 2, lat: 27.1783, lng: 31.1859 },
+      { name: 'الأقصر', tz: 2, lat: 25.6872, lng: 32.6396 } ] },
+    { name: 'السعودية', method: 'makkah', cities: [
+      { name: 'مكة المكرمة', tz: 3, lat: 21.4225, lng: 39.8262 }, { name: 'المدينة المنورة', tz: 3, lat: 24.4672, lng: 39.6111 },
+      { name: 'الرياض', tz: 3, lat: 24.7136, lng: 46.6753 }, { name: 'جدة', tz: 3, lat: 21.4858, lng: 39.1925 } ] },
+    { name: 'الإمارات', method: 'dubai', cities: [
+      { name: 'دبي', tz: 4, lat: 25.2048, lng: 55.2708 }, { name: 'أبوظبي', tz: 4, lat: 24.4539, lng: 54.3773 } ] },
+    { name: 'فلسطين', method: 'mwl', cities: [
+      { name: 'القدس', tz: 2, lat: 31.7683, lng: 35.2137 }, { name: 'غزة', tz: 2, lat: 31.5017, lng: 34.4668 } ] },
+    { name: 'الأردن', method: 'mwl', cities: [ { name: 'عمّان', tz: 3, lat: 31.9539, lng: 35.9106 } ] },
+    { name: 'تركيا', method: 'turkey', asrFactor: 2, cities: [
+      { name: 'إسطنبول', tz: 3, lat: 41.0082, lng: 28.9784 }, { name: 'أنقرة', tz: 3, lat: 39.9334, lng: 32.8597 } ] },
+    { name: 'المغرب', method: 'mwl', cities: [
+      { name: 'الدار البيضاء', tz: 1, lat: 33.5731, lng: -7.5898 }, { name: 'الرباط', tz: 1, lat: 34.0209, lng: -6.8416 } ] },
+    { name: 'الجزائر', method: 'mwl', cities: [ { name: 'الجزائر العاصمة', tz: 1, lat: 36.7538, lng: 3.0588 } ] },
+    { name: 'تونس', method: 'mwl', cities: [ { name: 'تونس العاصمة', tz: 1, lat: 36.8065, lng: 10.1815 } ] },
+    { name: 'قطر', method: 'mwl', cities: [ { name: 'الدوحة', tz: 3, lat: 25.2854, lng: 51.531 } ] },
+    { name: 'الكويت', method: 'mwl', cities: [ { name: 'مدينة الكويت', tz: 3, lat: 29.3759, lng: 47.9774 } ] },
+    { name: 'العراق', method: 'mwl', cities: [ { name: 'بغداد', tz: 3, lat: 33.3152, lng: 44.3661 } ] },
+    { name: 'ماليزيا', method: 'jakim', cities: [ { name: 'كوالالمبور', tz: 8, lat: 3.139, lng: 101.6869 } ] },
+    { name: 'إندونيسيا', method: 'kemenag', cities: [ { name: 'جاكرتا', tz: 7, lat: -6.2088, lng: 106.8456 } ] },
+    { name: 'باكستان', method: 'karachi', asrFactor: 2, cities: [
+      { name: 'كراتشي', tz: 5, lat: 24.8608, lng: 67.0011 }, { name: 'لاهور', tz: 5, lat: 31.5204, lng: 74.3587 } ] },
+    { name: 'بريطانيا', method: 'mwl', cities: [ { name: 'لندن', tz: 0, lat: 51.5074, lng: -0.1278 } ] },
+    { name: 'أمريكا', method: 'isna', cities: [
+      { name: 'نيويورك', tz: -5, lat: 40.7128, lng: -74.006 }, { name: 'شيكاغو', tz: -6, lat: 41.8781, lng: -87.6298 } ] }
   ];
+  var CITIES = [];
+  COUNTRIES.forEach(function (co) {
+    co.cities.forEach(function (c) {
+      CITIES.push({ name: c.name, country: co.name, tz: c.tz, lat: c.lat, lng: c.lng,
+        method: co.method, asrFactor: co.asrFactor || 1 });
+    });
+  });
+  // أشهر 10 مدن في العالم لعرض مواقيتها
+  var WORLD_CITIES = ['مكة المكرمة', 'المدينة المنورة', 'القاهرة', 'القدس', 'إسطنبول',
+    'دبي', 'الرياض', 'كوالالمبور', 'جاكرتا', 'لندن'].map(function (n) {
+    return CITIES.find(function (c) { return c.name === n; });
+  });
   function timesFor(date) {
     var m = METHODS[prayerCfg.method] || METHODS.egypt;
     return L.prayerTimes(date, prayerCfg.lat, prayerCfg.lng, prayerCfg.tz !== null && prayerCfg.tz !== undefined ? prayerCfg.tz : -date.getTimezoneOffset() / 60,
@@ -492,9 +531,26 @@
         '<span class="p-name">' + PRAYER_NAMES[k] + '</span>' +
         '<span class="p-time">' + L.formatTime(times[k]) + '</span></div>';
     }).join('');
-    $('prayer-city-select').innerHTML = CITIES.map(function (c) {
+    var curCountry = COUNTRIES.find(function (co) { return co.name === prayerCfg.country; }) ||
+      COUNTRIES.find(function (co) { return co.cities.some(function (c) { return c.name === prayerCfg.city; }); }) || COUNTRIES[0];
+    $('prayer-country-select').innerHTML = COUNTRIES.map(function (co) {
+      return '<option' + (co.name === curCountry.name ? ' selected' : '') + '>' + co.name + '</option>';
+    }).join('');
+    $('prayer-city-select').innerHTML = curCountry.cities.map(function (c) {
       return '<option' + (c.name === prayerCfg.city ? ' selected' : '') + '>' + c.name + '</option>';
-    }).join('') + (CITIES.some(function (c) { return c.name === prayerCfg.city; }) ? '' : '<option selected>' + esc(prayerCfg.city) + '</option>');
+    }).join('') + (curCountry.cities.some(function (c) { return c.name === prayerCfg.city; }) ? '' : '<option selected>' + esc(prayerCfg.city) + '</option>');
+    $('world-cities').innerHTML = WORLD_CITIES.map(function (c) {
+      var m = METHODS[c.method] || METHODS.mwl;
+      var t = L.prayerTimes(now, c.lat, c.lng, c.tz, { fajr: m.fajr, isha: m.isha, asrFactor: c.asrFactor });
+      return '<div class="world-row"><div class="world-city">' + c.name +
+        '<span class="muted small">' + c.country + '</span></div>' +
+        '<div class="world-times">' +
+        '<span>الفجر <b>' + L.formatTime(t.fajr) + '</b></span>' +
+        '<span>الظهر <b>' + L.formatTime(t.dhuhr) + '</b></span>' +
+        '<span>العصر <b>' + L.formatTime(t.asr) + '</b></span>' +
+        '<span>المغرب <b>' + L.formatTime(t.maghrib) + '</b></span>' +
+        '<span>العشاء <b>' + L.formatTime(t.isha) + '</b></span></div></div>';
+    }).join('');
     $('prayer-lat').value = prayerCfg.lat;
     $('prayer-lng').value = prayerCfg.lng;
     $('prayer-method').value = prayerCfg.method;
@@ -599,6 +655,7 @@
   /* ---------- القبلة ---------- */
   var qiblaHeading = null, qiblaBuzzed = false;
   var qiblaSmooth = null, qiblaAccuracy = null, qiblaJitter = 0, qiblaAbsolute = false;
+  var qiblaCalibrateForced = false, qiblaOutlier = null, qiblaLastRender = 0;
   function renderQibla() {
     var bearing = L.qiblaBearing(prayerCfg.lat, prayerCfg.lng);
     var dist = Math.round(L.distanceKm(prayerCfg.lat, prayerCfg.lng));
@@ -620,7 +677,8 @@
       Math.round(bearing) + '°</b> من الشمال، والمسافة لمكة <b>' + dist.toLocaleString('ar-EG-u-nu-latn') + ' كم</b>' +
       (qiblaHeading === null ? '<br><span class="muted">البوصلة لسه ما اشتغلتش، السهم مرسوم على الاتجاه من الشمال</span>' : turn) +
       (weak && qiblaHeading !== null
-        ? '<br><span class="muted">الحساس ضعيف أو محتاج معايرة: حرّك التليفون على شكل 8 بعيد عن المعدن والمغناطيس</span>' : '');
+        ? '<br><span class="muted">دقة البوصلة ضعيفة ومحتاجة ضبط، شوف الشرح تحت</span>' : '');
+    $('qibla-calibrate').classList.toggle('hidden', !(weak && qiblaHeading !== null) && !qiblaCalibrateForced);
     if (aligned && !qiblaBuzzed) { buzz('complete'); qiblaBuzzed = true; }
     if (!aligned) qiblaBuzzed = false;
   }
@@ -642,12 +700,26 @@
       if (qiblaSmooth === null) {
         qiblaSmooth = heading;
       } else {
-        // تنعيم دائري: متوسط متحرك على أقصر قوس، وقياس الاهتزاز للحساس الضعيف
         var delta = ((heading - qiblaSmooth + 540) % 360) - 180;
-        qiblaJitter = qiblaJitter * 0.9 + (Math.abs(delta) > 25 ? 1 : 0);
-        qiblaSmooth = ((qiblaSmooth + delta * 0.18) % 360 + 360) % 360;
+        // قياس اهتزاز الحساس لتنبيه الضبط
+        qiblaJitter = qiblaJitter * 0.92 + (Math.abs(delta) > 20 ? 1 : 0);
+        if (Math.abs(delta) > 60) {
+          // قفزة مفاجئة: غالبًا قراءة غلط، نتجاهلها إلا لو اتكررت في نفس الاتجاه
+          if (qiblaOutlier !== null && Math.abs(((heading - qiblaOutlier + 540) % 360) - 180) < 15) {
+            qiblaSmooth = heading; qiblaOutlier = null;
+          } else { qiblaOutlier = heading; return; }
+        } else if (Math.abs(delta) < 0.8) {
+          return; // منطقة ميتة: اهتزاز صغير ما يحركش الإبرة
+        } else {
+          // تنعيم أقوى للحركة الصغيرة وأسرع للف الحقيقي
+          var k = Math.abs(delta) < 8 ? 0.07 : Math.abs(delta) < 25 ? 0.14 : 0.3;
+          qiblaSmooth = ((qiblaSmooth + delta * k) % 360 + 360) % 360;
+        }
       }
       qiblaHeading = qiblaSmooth;
+      var nowMs = Date.now();
+      if (nowMs - qiblaLastRender < 90) return; // تحديث الإبرة بمعدل ثابت هادي
+      qiblaLastRender = nowMs;
       renderQibla();
     }
     if (typeof DeviceOrientationEvent !== 'undefined' &&
@@ -896,10 +968,35 @@
       save('tasbih', t);
       renderTasbih();
     });
+    $('prayer-country-select').addEventListener('change', function (e) {
+      var co = COUNTRIES.find(function (x) { return x.name === e.target.value; });
+      if (!co) return;
+      var c = co.cities[0];
+      prayerCfg.country = co.name; prayerCfg.city = c.name;
+      prayerCfg.lat = c.lat; prayerCfg.lng = c.lng; prayerCfg.tz = c.tz;
+      prayerCfg.method = co.method; prayerCfg.asrFactor = co.asrFactor || 1;
+      savePrayerCfg();
+    });
     $('prayer-city-select').addEventListener('change', function (e) {
-  var c = CITIES.find(function (x) { return x.name === e.target.value; });
-  if (c) { prayerCfg.city = c.name; prayerCfg.lat = c.lat; prayerCfg.lng = c.lng; prayerCfg.tz = c.tz; savePrayerCfg(); }
-});
+      var c = CITIES.find(function (x) { return x.name === e.target.value; });
+      if (c) {
+        prayerCfg.country = c.country; prayerCfg.city = c.name;
+        prayerCfg.lat = c.lat; prayerCfg.lng = c.lng; prayerCfg.tz = c.tz;
+        prayerCfg.method = c.method; prayerCfg.asrFactor = c.asrFactor;
+        savePrayerCfg();
+      }
+    });
+    $('nearby-mosques').addEventListener('click', function () {
+      // يفتح تطبيق الخرائط ويبحث عن مسجد قريب
+      var url = 'geo:' + prayerCfg.lat + ',' + prayerCfg.lng + '?q=' + encodeURIComponent('مسجد');
+      var w = window.open(url, '_system');
+      if (!w) window.location.href = 'https://www.google.com/maps/search/' + encodeURIComponent('mosque مسجد') +
+        '/@' + prayerCfg.lat + ',' + prayerCfg.lng + ',14z';
+    });
+    $('qibla-calibrate-btn').addEventListener('click', function () {
+      qiblaCalibrateForced = !qiblaCalibrateForced;
+      renderQibla();
+    });
 $('prayer-geolocate').addEventListener('click', function () {
   if (!navigator.geolocation) { toast('تحديد الموقع غير متاح هنا'); return; }
   toast('بحدد موقعك...');

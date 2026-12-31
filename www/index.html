@@ -169,6 +169,10 @@
       <div class="muted" id="prayer-next-at"></div>
     </div>
     <div id="prayer-list" style="margin-top:16px"></div>
+    <button class="btn primary mosques-btn" id="nearby-mosques">المساجد القريبة مني</button>
+    <p class="muted small mosques-note">هيفتح تطبيق الخرائط ويبحث عن «مسجد» قريب من مكانك.</p>
+    <div class="section-head" style="margin-top:26px"><h2>مواقيت أشهر مدن العالم</h2></div>
+    <div id="world-cities" class="world-box"></div>
     <div class="section-head" style="margin-top:26px"><h2 id="hijri-title">التقويم الهجري</h2></div>
     <div class="hijri-box">
       <div class="hijri-grid" id="hijri-grid"></div>
@@ -184,11 +188,28 @@
       </div>
       <div class="qibla-info" id="qibla-info"></div>
       <button class="btn primary" id="qibla-start">تشغيل البوصلة</button>
+      <button class="btn" id="qibla-calibrate-btn">ضبط البوصلة</button>
+      <div id="qibla-calibrate" class="calibrate-card hidden">
+        <svg viewBox="0 0 220 120" class="calibrate-svg" aria-hidden="true">
+          <path d="M110 60 C80 20 30 20 30 60 C30 100 80 100 110 60 C140 20 190 20 190 60 C190 100 140 100 110 60 Z"
+            fill="none" stroke="#2ea79b" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 10"/>
+          <g transform="rotate(-18 110 60)">
+            <rect x="98" y="38" width="24" height="44" rx="5" fill="#0b5c48"/>
+            <rect x="101.5" y="43" width="17" height="30" rx="2" fill="#fdfaf2"/>
+            <circle cx="110" cy="58" r="5" fill="none" stroke="#c9a86a" stroke-width="2"/>
+            <path d="M110 54v-3M107.5 57 110 54l2.5 3" stroke="#c9a86a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <div class="calibrate-title">ضبط دقة البوصلة</div>
+        <p>ابعد بالتليفون عن المعادن والمغناطيس والسماعات، وحرّكه في الهوا على شكل رقم <b>8</b> كذا مرة، وبعدين حطه أفقي وسيبه يثبت ثواني.</p>
+      </div>
       <p class="muted small">حط التليفون أفقي وبعيد عن أي معدن أو مغناطيس. السهم الذهبي هو اتجاه الكعبة، ولما يثبت لفوق تبقى واقف للقبلة.</p>
     </div>
     <div class="section-head" style="margin-top:26px"><h2>المكان وطريقة الحساب</h2></div>
     <div class="setting-card">
       <div class="setting-row col">
+        <div class="setting-name">البلد</div>
+        <select id="prayer-country-select"></select>
         <div class="setting-name">المدينة</div>
         <select id="prayer-city-select"></select>
         <button class="btn" id="prayer-geolocate">تحديد موقعي من التليفون</button>
@@ -204,6 +225,11 @@
           <option value="mwl">رابطة العالم الإسلامي</option>
           <option value="isna">أمريكا الشمالية ISNA</option>
           <option value="dubai">دبي</option>
+          <option value="makkah">أم القرى (مكة)</option>
+          <option value="turkey">الشؤون الدينية التركية</option>
+          <option value="karachi">كراتشي</option>
+          <option value="kemenag">إندونيسيا</option>
+          <option value="jakim">ماليزيا</option>
         </select>
         <div class="setting-name">العصر</div>
         <select id="prayer-asr">
