@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e3b2e">
+<meta name="theme-color" content="#f7f1e3">
 <title>حِصْني</title>
 <link rel="icon" href="img/logo.webp" type="image/webp">
 <link rel="stylesheet" href="css/app.css">
@@ -13,31 +13,53 @@
 
 <!-- الرئيسية -->
 <main id="view-home" class="view">
-  <header class="hero">
-    <div class="hero-top">
-      <div>
-        <h1 class="app-title">حِصْني</h1>
-        <p class="hero-sub" id="hero-date"></p>
-      </div>
-      <button class="icon-btn hero-btn" id="btn-theme" aria-label="الوضع الليلي"></button>
+  <header class="top">
+    <div class="brand">
+      <h1 class="app-title">حِصْني</h1>
+      <p class="tagline" data-i18n="tagline">أذكارك اليومية بسكينة</p>
     </div>
-    <div class="wird-card" id="wird-card" role="button" tabindex="0">
-      <div class="wird-text">
-        <span class="wird-label" id="wird-label">وردك الآن</span>
-        <span class="wird-title" id="wird-title">أذكار الصباح</span>
-        <span class="wird-meta" id="wird-meta"></span>
+    <div class="top-side">
+      <div class="date-box">
+        <span id="date-weekday"></span>
+        <b id="date-hijri"></b>
+        <span id="date-greg"></span>
       </div>
-      <div class="wird-ring" id="wird-ring">
-        <svg viewBox="0 0 84 84"><circle class="ring-bg" cx="42" cy="42" r="36"/><circle class="ring-fg" id="ring-fg" cx="42" cy="42" r="36"/></svg>
-        <span id="ring-pct">٠٪</span>
-      </div>
+      <button class="icon-btn theme-btn" id="btn-search" aria-label="البحث"></button>
+      <button class="icon-btn theme-btn" id="btn-theme" aria-label="الوضع الليلي"></button>
     </div>
-    <button class="next-prayer" id="next-prayer"></button>
-    <div class="hero-stats" id="hero-stats"></div>
   </header>
+  <div class="rule" aria-hidden="true"><i></i></div>
 
+  <section class="wird" id="wird-card" role="button" tabindex="0" aria-label="ابدأ ورد اليوم">
+    <span class="wird-tag" id="wird-label">ورد اليوم</span>
+    <h2 class="wird-title" id="wird-title">أذكار الصباح</h2>
+    <p class="wird-sub" id="wird-sub"></p>
+    <div class="wird-chips" id="wird-meta"></div>
+    <span class="wird-btn"><span id="wird-btn-label">ابدأ الآن</span><i id="wird-btn-icon"></i></span>
+    <div class="wird-orb" id="wird-orb" aria-hidden="true"></div>
+  </section>
+
+  <div class="duo">
+    <button class="duo-card" id="next-prayer">
+      <small data-i18n="nextPrayer">الصلاة القادمة</small>
+      <span class="duo-big" id="next-prayer-big"></span>
+      <span class="duo-muted" id="next-prayer-sub"></span>
+      <span class="bar"><i id="next-prayer-bar"></i></span>
+    </button>
+    <div class="duo-card">
+      <small data-i18n="streakTitle">سلسلتك اليومية</small>
+      <span class="duo-big" id="streak-big"></span>
+      <span class="duo-muted" data-i18n="streakSub">واصل الحفاظ عليها</span>
+      <span class="dots" id="streak-dots"></span>
+    </div>
+  </div>
+
+  <div class="zellige" aria-hidden="true"></div>
+  <div class="browse-head">
+    <h3 data-i18n="browseAdhkar">تصفّح الأذكار</h3>
+    <button class="view-all" id="btn-view-all"><span data-i18n="viewAll">عرض الكل</span><span class="view-all-icon" id="view-all-icon"></span></button>
+  </div>
   <nav class="home-tiles" id="home-tiles" aria-label="أقسام التطبيق"></nav>
-  <div class="orn-divider" aria-hidden="true"><span>❦</span></div>
   <footer class="foot">أذكار من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني رحمه الله</footer>
 </main>
 
@@ -50,7 +72,7 @@
   </header>
   <section class="section">
     <div id="chapters" class="chapters"></div>
-    <div class="orn-divider" aria-hidden="true"><span>❦</span></div>
+    <div class="rule" aria-hidden="true"><i></i></div>
     <footer class="foot">أذكار من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني رحمه الله</footer>
   </section>
 </main>

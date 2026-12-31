@@ -17,7 +17,13 @@
       chapters: 'أبواب حصن المسلم', searchTitle: 'البحث في الأذكار',
       favoritesTitle: 'المفضلة وأذكاري', prayerTitle: 'مواقيت الصلاة',
       tasbihTitle: 'السبحة', settingsTitle: 'الإعدادات', reminders: 'التنبيهات',
-      qibla: 'اتجاه القبلة', language: 'لغة الواجهة'
+      qibla: 'اتجاه القبلة', language: 'لغة الواجهة',
+      tagline: 'أذكارك اليومية بسكينة', wirdToday: 'ورد اليوم',
+      wirdDone: 'أتممت وردك، تقبّل الله', wirdContinue: 'أكمل وردك من حيث وقفت',
+      wirdSubMorning: 'حِصنُك من كل سوء طوال يومك', wirdSubEvening: 'حِصنُك من كل سوء طوال ليلتك',
+      startNow: 'ابدأ الآن', continueNow: 'أكمل الآن', browseAdhkar: 'تصفّح الأذكار', viewAll: 'عرض الكل',
+      nextPrayer: 'الصلاة القادمة', remaining: 'متبقّي', streakTitle: 'سلسلتك اليومية',
+      streakSub: 'واصل الحفاظ عليها', tile_all_chapters: 'الأبواب كلها', tile_morning: 'أذكار الصباح', tile_evening: 'أذكار المساء', tile_after_prayer: 'أذكار بعد الصلاة', tile_sleep: 'أذكار النوم', tile_ruqya: 'الرقية الشرعية', tile_ruqya_sub: 'من الكتاب', tile_tasbih_full: 'التسبيح والاستغفار'
     },
     en: {
       dir: 'ltr', appName: 'Hisni',
@@ -30,7 +36,13 @@
       chapters: 'Hisn al-Muslim chapters', searchTitle: 'Search adhkar',
       favoritesTitle: 'Favorites & my adhkar', prayerTitle: 'Prayer times',
       tasbihTitle: 'Tasbih', settingsTitle: 'Settings', reminders: 'Reminders',
-      qibla: 'Qibla direction', language: 'Interface language'
+      qibla: 'Qibla direction', language: 'Interface language',
+      tagline: 'Your daily adhkar, in calm', wirdToday: "Today's wird",
+      wirdDone: 'Wird complete, may Allah accept it', wirdContinue: 'Continue your wird',
+      wirdSubMorning: 'Your fortress through the day', wirdSubEvening: 'Your fortress through the night',
+      startNow: 'Start now', continueNow: 'Continue', browseAdhkar: 'Browse adhkar', viewAll: 'View all',
+      nextPrayer: 'Next prayer', remaining: 'Remaining', streakTitle: 'Your daily streak',
+      streakSub: 'Keep it going', tile_all_chapters: 'All chapters', tile_morning: 'Morning adhkar', tile_evening: 'Evening adhkar', tile_after_prayer: 'After prayer', tile_sleep: 'Sleep adhkar', tile_ruqya: 'Ruqya', tile_ruqya_sub: 'From the book', tile_tasbih_full: 'Tasbih & istighfar'
     }
   };
   var current = 'ar';

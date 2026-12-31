@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.9.0';
+  var VERSION = '0.10.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -64,7 +64,9 @@
     copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
     share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg>',
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
-    mosque: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.8 1.6 4.5 3.4 4.5 6.5V21h-9V9.5C7.5 6.4 11.2 4.6 12 3Z"/><path d="M4 21v-8M20 21v-8M2.5 21h19"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
+    sparkle: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.9 5.8 4.2 9.1 10 10-5.8.9-9.1 4.2-10 10-.9-5.8-4.2-9.1-10-10C7.8 11.1 11.1 7.8 12 2Z"/></svg>',
+    moonStars: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 15.5A8 8 0 1 1 8.5 5a6.5 6.5 0 0 0 10.5 10.5Z"/><path d="M18.5 3.5v3M17 5h3" stroke-width="1.6"/></svg>',
     beads: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="5" r="2.1"/><circle cx="18" cy="9" r="2.1"/><circle cx="18" cy="16" r="2.1"/><circle cx="12" cy="20" r="2.1"/><circle cx="6" cy="16" r="2.1"/><circle cx="6" cy="9" r="2.1"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 4.5v15l13-7.5Z"/></svg>',
     book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.6-4.4-2.2-8-2v14c3.6-.2 6.2.4 8 2 1.8-1.6 4.4-2.2 8-2V4c-3.6-.2-6.2.4-8 2Z"/><path d="M12 6v14"/></svg>',
@@ -87,9 +89,9 @@
   /* ---------- التنقل ---------- */
   var currentView = 'home';
   var NAV = [
-    { id: 'home', icon: 'home' }, { id: 'search', icon: 'search' },
-    { id: 'chapters', icon: 'book' }, { id: 'prayer', icon: 'mosque' },
-    { id: 'tasbih', icon: 'beads' }, { id: 'settings', icon: 'settings' }
+    { id: 'home', icon: 'home' }, { id: 'chapters', icon: 'book' },
+    { id: 'prayer', icon: 'clock' }, { id: 'tasbih', icon: 'beads' },
+    { id: 'favorites', icon: 'star' }, { id: 'settings', icon: 'settings' }
   ]; // التسميات من i18n.js: nav_<id>
   function renderNav() {
     $('bottom-nav').innerHTML = NAV.map(function (n) {
@@ -121,49 +123,76 @@
   function renderHome() {
     var now = new Date();
     try {
-      $('hero-date').innerHTML = '<bdi>' + new Intl.DateTimeFormat('ar-EG-u-ca-islamic-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now) + '</bdi>  •  <bdi>' + new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' }).format(now) + '</bdi>';
-    } catch { $('hero-date').textContent = ''; }
+      $('date-weekday').textContent = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long' }).format(now);
+      $('date-hijri').textContent = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+      $('date-greg').textContent = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+    } catch { $('date-weekday').textContent = ''; $('date-hijri').textContent = ''; $('date-greg').textContent = ''; }
 
     var wirdKey = L.wirdForHour(now.getHours());
     var wird = setByKey(wirdKey);
     var state = progressOf(wirdKey);
     var pct = Math.round(L.setProgress(wird.items, state) * 100);
+    var done = isDoneToday(wirdKey);
     $('wird-title').textContent = wird.title_ar;
-    $('wird-label').textContent = isDoneToday(wirdKey) ? 'أتممت وردك، تقبّل الله' : (state.index > 0 ? 'أكمل وردك من حيث وقفت' : 'وردك الآن');
-    $('wird-meta').textContent = arNum(wird.items.length) + ' ذكرًا  •  ' + (pct === 0 ? 'لم تبدأ بعد' : 'أنجزت ' + arNum(pct) + '%');
-    $('ring-pct').textContent = arNum(pct) + '%';
-    $('ring-fg').style.strokeDashoffset = String(226 * (1 - pct / 100));
+    $('wird-label').textContent = window.HisnI18n.t(done ? 'wirdDone' : state.index > 0 ? 'wirdContinue' : 'wirdToday');
+    $('wird-sub').textContent = window.HisnI18n.t(wirdKey === 'morning' ? 'wirdSubMorning' : 'wirdSubEvening');
+    $('wird-meta').innerHTML =
+      '<span>' + arNum(wird.items.length) + ' ذكرًا</span><i></i>' +
+      '<span>' + (pct === 0 ? 'لم تبدأ بعد' : 'أنجزت ' + arNum(pct) + '%') + '</span><i></i>' +
+      '<span><bdi>' + arNum(state.index) + ' / ' + arNum(wird.items.length) + '</bdi></span>';
+    $('wird-btn-label').textContent = window.HisnI18n.t(state.index > 0 && !done ? 'continueNow' : 'startNow');
+    $('wird-btn-icon').innerHTML = ICONS.chev;
+    $('wird-orb').innerHTML = '<img src="img/' + (wirdKey === 'morning' ? 'wird-sun.png' : 'i-evening.png') + '" alt="">';
     $('wird-card').onclick = function () { openReader(wirdKey); };
+    $('btn-view-all').onclick = function () { showView('chapters'); };
+    $('view-all-icon').innerHTML = ICONS.chev;
 
-    var totalItems = SETS.reduce(function (a, s) { return a + s.items.length; }, 0);
-    $('hero-stats').innerHTML =
-      '<div class="stat-chip"><b>' + arNum(streak()) + '</b><span>أيام مداومة</span></div>' +
-      '<div class="stat-chip"><b>' + arNum(totalItems) + '</b><span>ذكرًا ودعاء</span></div>' +
-      '<div class="stat-chip"><b>' + arNum((doneSets[todayKey()] || []).length) + '</b><span>بابًا أتممته اليوم</span></div>';
+    var st = streak();
+    $('streak-big').textContent = arNum(st) + (st === 1 ? ' يوم' : st === 2 ? ' يومان' : ' أيام');
+    var doneDays = wirdDoneDays();
+    var dots = '';
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(); d.setDate(d.getDate() - i);
+      dots += '<i class="' + (doneDays.indexOf(L.dayKey(d)) !== -1 ? 'on' : '') + '"></i>';
+    }
+    $('streak-dots').innerHTML = dots;
 
     renderNextPrayerChip();
     renderTiles();
   }
 
   var TILES = [
-    { id: 'chapters', icon: 'book' }, { id: 'tasbih', icon: 'beads' },
-    { id: 'prayer', icon: 'mosque' }, { id: 'qibla', icon: 'compass' },
-    { id: 'favorites', icon: 'star' }, { id: 'settings', icon: 'settings' }
+    { setKey: 'morning', img: 'i-morning.png' }, { setKey: 'evening', img: 'i-evening.png' },
+    { setKey: 'after_prayer', img: 'i-prayer.png' }, { setKey: 'sleep', img: 'i-sleep.png' },
+    { ruqya: true, img: 'i-ruqya.png' }, { view: 'tasbih', img: 'i-tasbih.png' }
   ];
+  function tileLabel(t) {
+    if (t.setKey) return window.HisnI18n.t('tile_' + t.setKey);
+    return window.HisnI18n.t(t.ruqya ? 'tile_ruqya' : 'tile_tasbih_full');
+  }
+  function tileSub(t) {
+    if (t.setKey) {
+      var n = setByKey(t.setKey).items.length;
+      return arNum(n) + (n <= 10 ? ' أذكار' : ' ذكرًا');
+    }
+    return window.HisnI18n.t(t.ruqya ? 'tile_ruqya_sub' : 'tile_tasbih');
+  }
   function renderTiles() {
-    $('home-tiles').innerHTML = TILES.map(function (t) {
-      return '<button class="tile" data-tile="' + t.id + '">' +
-        '<span class="tile-medal">' + ICONS[t.icon] + '</span>' +
-        '<span class="tile-label">' + window.HisnI18n.t('tile_' + t.id) + '</span></button>';
+    $('home-tiles').innerHTML = TILES.map(function (t, i) {
+      return '<button class="tile" data-tile="' + i + '">' +
+        '<img class="tile-img" src="img/' + t.img + '" alt="">' +
+        '<span class="tile-text"><span class="tile-label">' + esc(tileLabel(t)) + '</span>' +
+        '<span class="tile-sub">' + esc(tileSub(t)) + '</span></span></button>';
     }).join('');
     Array.prototype.forEach.call($('home-tiles').children, function (btn) {
       btn.addEventListener('click', function () {
-        if (btn.dataset.tile === 'qibla') { showView('prayer'); var q = $('qibla-start'); if (q) q.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-        else showView(btn.dataset.tile);
+        var t = TILES[+btn.dataset.tile];
+        if (t.setKey) openReader(t.setKey);
+        else if (t.ruqya) openReader('__ruqya');
+        else showView(t.view);
       });
     });
   }
-
   function renderChapters() {
     $('chapters-count').textContent = arNum(SETS.length) + ' بابًا';
     $('chapters').innerHTML = SETS.map(function (set, i) {
@@ -269,10 +298,23 @@
     });
   }
 
+  function ruqyaSet() {
+    var refs = [['morning', 1], ['morning', 2], ['ch-049', 0]];
+    return {
+      key: '__ruqya', title_ar: window.HisnI18n.t('tile_ruqya'),
+      items: refs.map(function (r) {
+        var set = setByKey(r[0]), item = set.items[r[1]];
+        return { arabic: item.arabic, repeat: item.repeat, refSet: r[0], refIndex: r[1],
+          source_ar: set.title_ar + (item.source_ar ? '  •  ' + item.source_ar : '') };
+      })
+    };
+  }
+
   /* ---------- شاشة الذكر ---------- */
   var reader = null; // {set, state}
   function openReader(setKey, startIndex) {
-    var set = setKey === '__favorites' ? favoritesSet() : setKey === '__custom' ? customSet() : setByKey(setKey);
+    var set = setKey === '__favorites' ? favoritesSet() : setKey === '__custom' ? customSet() :
+      setKey === '__ruqya' ? ruqyaSet() : setByKey(setKey);
     if (!set || !set.items.length) return;
     var state = progressOf(setKey);
     if (typeof startIndex === 'number') state = { index: startIndex, count: 0 };
@@ -403,8 +445,24 @@
   }
   function renderNextPrayerChip() {
     var n = nextPrayerInfo();
-    $('next-prayer').innerHTML = 'الصلاة الجاية: <b>' + PRAYER_NAMES[n.key] + '</b> ' +
-      L.formatTime(n.at.getHours() + n.at.getMinutes() / 60) + '  •  باقي ' + countdownText(n.at).slice(0, -3);
+    var now = new Date();
+    $('next-prayer-big').textContent = PRAYER_NAMES[n.key] + ' ' +
+      L.formatTime(n.at.getHours() + n.at.getMinutes() / 60);
+    $('next-prayer-sub').textContent = window.HisnI18n.t('remaining') + ' ' + countdownText(n.at).slice(0, -3);
+    // شريط التقدم: من الصلاة اللي فاتت للصلاة الجاية
+    var times = timesFor(now), prev = null;
+    Object.keys(PRAYER_NAMES).forEach(function (k) {
+      var d = new Date(now); d.setHours(0, 0, 0, 0);
+      d.setMinutes(Math.round(times[k] * 60));
+      if (d < now && (!prev || d > prev)) prev = d;
+    });
+    if (!prev) {
+      var y = new Date(now); y.setDate(y.getDate() - 1);
+      prev = new Date(y); prev.setHours(0, 0, 0, 0);
+      prev.setMinutes(Math.round(timesFor(y).isha * 60));
+    }
+    var frac = n.at > prev ? (now - prev) / (n.at - prev) : 0;
+    $('next-prayer-bar').style.width = Math.round(Math.min(1, Math.max(0, frac)) * 100) + '%';
     $('next-prayer').onclick = function () { showView('prayer'); };
   }
   var prayerTimer = null;
@@ -743,6 +801,8 @@
     $('set-diacritics').addEventListener('click', function () { updateSettings({ diacritics: !settings.diacritics }); });
     $('set-language').addEventListener('change', function (e) { updateSettings({ language: e.target.value }); renderNav(); });
     $('search-icon').innerHTML = ICONS.search;
+    $('btn-search').innerHTML = ICONS.search;
+    $('btn-search').addEventListener('click', function () { showView('search'); });
     $('search-input').addEventListener('input', function (e) { renderSearch(e.target.value); });
     renderSearch('');
     $('custom-form').addEventListener('submit', function (e) {
