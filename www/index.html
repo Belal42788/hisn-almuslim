@@ -51,6 +51,11 @@
     </div>
   </div>
 
+  <section class="home-track" aria-label="متابعة صلوات اليوم">
+    <div class="home-track-head"><h3>صلوات اليوم</h3><span class="muted" id="home-track-stat"></span></div>
+    <div class="track-row home-track-row" id="home-track"></div>
+  </section>
+
   <div class="zellige" aria-hidden="true"></div>
   <div class="browse-head">
     <h3 data-i18n="browseAdhkar">تصفّح الأذكار</h3>
@@ -177,19 +182,22 @@
 <main id="view-prayer" class="view hidden">
   <header class="page-head"><h2 data-i18n="prayerTitle">مواقيت الصلاة</h2></header>
   <section class="section">
-    <div class="prayer-hero">
-      <div class="muted" id="prayer-city"></div>
+    <div class="prayer-hero" id="prayer-hero">
+      <span class="prayer-hero-tag">الصلاة القادمة</span>
+      <div class="prayer-hero-city" id="prayer-city"></div>
       <div class="prayer-next-name" id="prayer-next-name"></div>
       <div class="prayer-countdown" id="prayer-countdown"></div>
-      <div class="muted" id="prayer-next-at"></div>
+      <div class="prayer-hero-at" id="prayer-next-at"></div>
     </div>
-    <div id="prayer-list" style="margin-top:16px"></div>
-    <div class="section-head" style="margin-top:26px"><h2>متابعة صلوات اليوم</h2><span class="muted" id="prayer-track-stat"></span></div>
+    <div class="zellige prayer-divider" aria-hidden="true"></div>
+    <div class="section-head prayer-track-head"><h2>متابعة صلوات اليوم</h2><span class="muted" id="prayer-track-stat"></span></div>
     <div class="track-box">
       <div class="track-row" id="prayer-track"></div>
       <div class="track-week" id="prayer-track-week"></div>
       <p class="muted small">علّم على الصلاة بعد ما تصليها، والسلسلة بتتحسب بالأيام اللي اكتملت فيها الخمس.</p>
     </div>
+    <div class="section-head" style="margin-top:22px"><h2>مواقيت اليوم</h2></div>
+    <div id="prayer-list"></div>
     <div class="section-head" style="margin-top:26px"><h2>جدول مواقيت الشهر</h2>
       <span><button class="mini-btn" id="monthly-copy" type="button">نسخ</button>
       <button class="mini-btn" id="monthly-share" type="button">مشاركة</button></span></div>

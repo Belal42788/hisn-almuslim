@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.23.0';
+  var VERSION = '0.24.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -175,6 +175,7 @@
     $('streak-dots').innerHTML = dots;
 
     renderNextPrayerChip();
+    renderPrayerTrack();
     renderTiles();
   }
 
@@ -590,7 +591,9 @@
     var times = timesFor(now);
     var n = nextPrayerInfo();
     $('prayer-city').textContent = prayerCfg.city + '  •  ' +
-      new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
+      new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' }).format(now);
+    $('prayer-hero').classList.toggle('evening',
+      n.key === 'maghrib' || n.key === 'isha' || n.key === 'fajr');
     $('prayer-next-name').textContent = PRAYER_NAMES[n.key] + (n.tomorrow ? ' (بكرة)' : '');
     $('prayer-next-at').textContent = 'الساعة ' + L.formatTime(n.at.getHours() + n.at.getMinutes() / 60);
     $('prayer-countdown').textContent = countdownText(n.at);
@@ -683,25 +686,38 @@
     return items;
   }
   var TRACK_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-  function renderPrayerTrack() {
-    var today = prayerLog[todayKey()] || [];
-    $('prayer-track').innerHTML = TRACK_KEYS.map(function (k) {
+  function togglePrayerTrack(k) {
+    var day = todayKey();
+    prayerLog[day] = prayerLog[day] || [];
+    var i = prayerLog[day].indexOf(k);
+    if (i === -1) { prayerLog[day].push(k); buzz('complete'); } else prayerLog[day].splice(i, 1);
+    save('prayerLog', prayerLog);
+    renderPrayerTrack();
+  }
+  function trackButtons(today) {
+    return TRACK_KEYS.map(function (k) {
       var on = today.indexOf(k) !== -1;
       return '<button class="track-btn' + (on ? ' on' : '') + '" data-track="' + k + '" aria-pressed="' + on + '">' +
         '<span class="track-check">' + (on ? ICONS.check : '') + '</span>' + PRAYER_NAMES[k] + '</button>';
     }).join('');
-    Array.prototype.forEach.call($('prayer-track').children, function (btn) {
-      btn.addEventListener('click', function () {
-        var k = btn.dataset.track, day = todayKey();
-        prayerLog[day] = prayerLog[day] || [];
-        var i = prayerLog[day].indexOf(k);
-        if (i === -1) { prayerLog[day].push(k); buzz('complete'); } else prayerLog[day].splice(i, 1);
-        save('prayerLog', prayerLog);
-        renderPrayerTrack();
-      });
+  }
+  function bindTrackRow(el) {
+    if (!el) return;
+    Array.prototype.forEach.call(el.children, function (btn) {
+      btn.addEventListener('click', function () { togglePrayerTrack(btn.dataset.track); });
     });
+  }
+  /* متابعة الصلوات في شاشة الصلاة وفي الرئيسية، من نفس السجل فمتزامنة */
+  function renderPrayerTrack() {
+    var today = prayerLog[todayKey()] || [];
+    var html = trackButtons(today);
+    if ($('prayer-track')) { $('prayer-track').innerHTML = html; bindTrackRow($('prayer-track')); }
+    if ($('home-track')) { $('home-track').innerHTML = html; bindTrackRow($('home-track')); }
     var st = L.prayerStreak(prayerLog, new Date());
-    $('prayer-track-stat').textContent = 'اليوم ' + today.length + '/5  •  سلسلة الخمس ' + st + (st === 1 ? ' يوم' : ' أيام');
+    var stat = 'اليوم ' + today.length + '/5  •  سلسلة الخمس ' + st + (st === 1 ? ' يوم' : ' أيام');
+    if ($('prayer-track-stat')) $('prayer-track-stat').textContent = stat;
+    if ($('home-track-stat')) $('home-track-stat').textContent = today.length + '/5';
+    if (!$('prayer-track-week')) return;
     var week = '';
     for (var i = 6; i >= 0; i--) {
       var d = new Date(); d.setDate(d.getDate() - i);
