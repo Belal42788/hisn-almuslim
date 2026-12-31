@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.10.0';
+  var VERSION = '0.11.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -686,6 +686,16 @@
     renderTasbih();
   }
 
+  /* روابط hisni://morning|evening|tasbih|prayer|wird من الاختصارات والـwidget */
+  function routeDeepLink(url) {
+    var m = String(url || '').match(/^hisni:\/\/([a-z]+)/);
+    if (!m) return;
+    var target = m[1];
+    if (target === 'morning' || target === 'evening') openReader(target);
+    else if (target === 'wird') openReader(L.wirdForHour(new Date().getHours()));
+    else if (target === 'tasbih' || target === 'prayer') showView(target);
+  }
+
   /* ---------- التنبيهات ---------- */
   var REMINDER_DEFS = [
     { key: 'morning', name: 'أذكار الصباح', body: 'حان وقت أذكار الصباح، ابدأ يومك مع حِصْني' },
@@ -878,12 +888,13 @@ renderReminders();
     $('btn-chapters-back').addEventListener('click', function () { showView('home'); });
     renderReminders();
     if (window.HisnNative.isNative) applyReminders();
+    window.HisnNative.onDeepLink(routeDeepLink);
     applySettings();
     showView('home');
     setTimeout(function () { var sp = $('splash'); if (sp) { sp.classList.add('gone'); setTimeout(function(){ sp.remove(); }, 700); } }, 1100);
   }
 
   // واجهة صغيرة للاختبار والتصوير
-  window.HisnApp = { openReader: openReader, showView: showView, tapDhikr: tapDhikr, version: VERSION };
+  window.HisnApp = { openReader: openReader, showView: showView, tapDhikr: tapDhikr, routeDeepLink: routeDeepLink, version: VERSION };
   document.addEventListener('DOMContentLoaded', init);
 })();

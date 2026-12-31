@@ -72,11 +72,29 @@
     });
   }
 
+  /* روابط hisni:// من اختصارات الأيقونة والـwidget:
+     getLaunchUrl عند الفتح البارد، وappUrlOpen والتطبيق شغال. */
+  function onDeepLink(handler) {
+    var app = plugin('App');
+    if (!app) return;
+    if (app.getLaunchUrl) {
+      app.getLaunchUrl().then(function (res) {
+        if (res && res.url) handler(res.url);
+      }).catch(function () {});
+    }
+    if (app.addListener) {
+      app.addListener('appUrlOpen', function (event) {
+        if (event && event.url) handler(event.url);
+      });
+    }
+  }
+
   window.HisnNative = {
     isNative: isNative,
     vibrate: vibrate,
     shareText: shareText,
     copyText: copyText,
-    scheduleDaily: scheduleDaily
+    scheduleDaily: scheduleDaily,
+    onDeepLink: onDeepLink
   };
 })();

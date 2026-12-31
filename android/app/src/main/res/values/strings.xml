@@ -4,4 +4,10 @@
     <string name="title_activity_main">حِصْني</string>
     <string name="package_name">com.belal.hisnalmuslim</string>
     <string name="custom_url_scheme">com.belal.hisnalmuslim</string>
+    <string name="shortcut_morning">أذكار الصباح</string>
+    <string name="shortcut_evening">أذكار المساء</string>
+    <string name="shortcut_tasbih">السبحة</string>
+    <string name="shortcut_prayer">مواقيت الصلاة</string>
+    <string name="widget_start">ابدأ الورد</string>
+    <string name="widget_description">ورد الوقت الحالي ومواقيت الصلاة</string>
 </resources>

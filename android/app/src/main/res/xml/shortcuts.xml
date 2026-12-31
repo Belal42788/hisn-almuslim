@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- اختصارات الضغطة الطويلة على أيقونة التطبيق — روابط hisni:// يستقبلها التطبيق -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="morning"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_morning"
+        android:shortcutShortLabel="@string/shortcut_morning"
+        android:shortcutLongLabel="@string/shortcut_morning">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="hisni://morning"
+            android:targetPackage="com.belal.hisnalmuslim"
+            android:targetClass="com.belal.hisnalmuslim.MainActivity" />
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="evening"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_evening"
+        android:shortcutShortLabel="@string/shortcut_evening"
+        android:shortcutLongLabel="@string/shortcut_evening">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="hisni://evening"
+            android:targetPackage="com.belal.hisnalmuslim"
+            android:targetClass="com.belal.hisnalmuslim.MainActivity" />
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="tasbih"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_tasbih"
+        android:shortcutShortLabel="@string/shortcut_tasbih"
+        android:shortcutLongLabel="@string/shortcut_tasbih">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="hisni://tasbih"
+            android:targetPackage="com.belal.hisnalmuslim"
+            android:targetClass="com.belal.hisnalmuslim.MainActivity" />
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="prayer"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_prayer"
+        android:shortcutShortLabel="@string/shortcut_prayer"
+        android:shortcutLongLabel="@string/shortcut_prayer">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="hisni://prayer"
+            android:targetPackage="com.belal.hisnalmuslim"
+            android:targetClass="com.belal.hisnalmuslim.MainActivity" />
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+</shortcuts>
