@@ -86,6 +86,22 @@ test('ورد الوقت بمواقيت الصلاة: المساء بعد الع�
   assert.strictEqual(L.wirdForTime(5.3, times), 'morning'); // من الفجر: صباح
 });
 
+test('المظهر التلقائي مع الورد واليدوي يغلب', () => {
+  const times = { fajr: 5.3, asr: 14 + 47 / 60 };
+  // تلقائي: فاتح صباحًا من الفجر للعصر، داكن مساءً من العصر للفجر
+  assert.strictEqual(L.resolveTheme('auto', 5.3, times), 'light');
+  assert.strictEqual(L.resolveTheme('auto', 14 + 46 / 60, times), 'light');
+  assert.strictEqual(L.resolveTheme('auto', 14 + 47 / 60, times), 'dark');
+  assert.strictEqual(L.resolveTheme('auto', 23, times), 'dark');
+  assert.strictEqual(L.resolveTheme('auto', 2, times), 'dark');
+  // يدوي يغلب مهما كان الوقت
+  assert.strictEqual(L.resolveTheme('light', 23, times), 'light');
+  assert.strictEqual(L.resolveTheme('dark', 10, times), 'dark');
+  // قيمة غلط ترجع للتلقائي
+  assert.strictEqual(L.resolveTheme('x', 10, times), 'light');
+  assert.strictEqual(L.resolveTheme(undefined, 20, times), 'dark');
+});
+
 test('العدّاد: انتقال تلقائي وإتمام الباب', () => {
   const items = [{ repeat: 3 }, { repeat: 1 }, { repeat: 2 }];
   let s = { index: 0, count: 0 };

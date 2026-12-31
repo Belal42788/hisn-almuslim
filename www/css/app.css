@@ -307,6 +307,8 @@ html[data-theme="dark"] .hijri-grid .white{background:#4a3d1e;color:#ecd9a8}
 .setting-row:last-child{border-bottom:none}
 .setting-row.col{flex-direction:column;align-items:stretch;gap:10px}
 .setting-name{font-size:16px;font-weight:600}
+.theme-modes{display:flex;gap:8px}
+.theme-modes .chip{flex:1;min-height:44px;padding:8px 6px}
 .switch{width:52px;height:30px;flex:none;border-radius:999px;background:var(--gold-soft);
   position:relative;transition:background .25s}
 .switch span{position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;

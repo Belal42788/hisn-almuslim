@@ -361,9 +361,14 @@
   <header class="page-head"><h2 data-i18n="settingsTitle">الإعدادات</h2></header>
   <section class="section">
     <div class="setting-card">
-      <div class="setting-row">
-        <div><div class="setting-name">الوضع الليلي</div><div class="muted small">مريح للعين في الظلام</div></div>
-        <button class="switch" id="set-dark" role="switch" aria-label="الوضع الليلي"><span></span></button>
+      <div class="setting-row col">
+        <div><div class="setting-name">المظهر</div>
+        <div class="muted small">تلقائي: فاتح مع أذكار الصباح من الفجر للعصر، وداكن مع أذكار المساء من العصر للفجر. الفاتح والداكن اختيار يدوي يغلب التلقائي.</div></div>
+        <div class="theme-modes" role="group" aria-label="المظهر">
+          <button type="button" class="chip" data-theme-mode="auto" aria-pressed="true">تلقائي</button>
+          <button type="button" class="chip" data-theme-mode="light" aria-pressed="false">فاتح</button>
+          <button type="button" class="chip" data-theme-mode="dark" aria-pressed="false">داكن</button>
+        </div>
       </div>
       <div class="setting-row col">
         <div class="setting-name">حجم خط الذكر</div>

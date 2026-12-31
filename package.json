@@ -1,6 +1,6 @@
 {
   "name": "hisni",
-  "version": "0.34.0",
+  "version": "0.35.0",
   "private": true,
   "description": "حِصْني — تطبيق أذكار ومواقيت صلاة خاص ببلال، يعمل دون إنترنت",
   "license": "GPL-3.0-only",

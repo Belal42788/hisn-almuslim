@@ -119,6 +119,13 @@
     return nowHours >= times.fajr && nowHours < times.asr ? 'morning' : 'evening';
   }
 
+  // المظهر: اليدوي (فاتح/داكن) يغلب دائمًا، والتلقائي يتبع الورد:
+  // فاتح مع أذكار الصباح (الفجر للعصر) وداكن مع أذكار المساء (العصر للفجر)
+  function resolveTheme(mode, nowHours, times) {
+    if (mode === 'light' || mode === 'dark') return mode;
+    return wirdForTime(nowHours, times) === 'morning' ? 'light' : 'dark';
+  }
+
   /*
    * عدّاد ذكر واحد داخل باب.
    * state: { index, count } حيث count = كم مرة قيل الذكر الحالي.
@@ -452,6 +459,7 @@
     searchChapters: searchChapters,
     searchAll: searchAll,
     wirdForTime: wirdForTime,
+    resolveTheme: resolveTheme,
     tapCounter: tapCounter,
     setProgress: setProgress,
     dayKey: dayKey,

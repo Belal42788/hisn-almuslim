@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.34.0';
+  var VERSION = '0.35.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -13,7 +13,15 @@
     try { localStorage.setItem('hisn.' + key, JSON.stringify(value)); } catch {}
   }
 
-  var settings = Object.assign({ dark: false, fontSize: 32, vibrate: true, diacritics: true, language: 'ar' }, load('settings', {}));
+  var storedSettings = load('settings', {});
+  var settings = Object.assign({ themeMode: 'auto', fontSize: 32, vibrate: true, diacritics: true, language: 'ar' }, storedSettings);
+  // ترحيل من مفتاح الوضع الليلي القديم: اللي كان مختار داكن صراحة يفضل داكن يدوي، والباقي تلقائي مع الورد
+  if (['auto', 'light', 'dark'].indexOf(settings.themeMode) === -1) {
+    settings.themeMode = storedSettings.dark === true ? 'dark' : 'auto';
+  } else if (!storedSettings.themeMode && storedSettings.dark === true) {
+    settings.themeMode = 'dark';
+  }
+  delete settings.dark;
   // تقدم كل باب: { [setKey]: {index, count, day} } — يُصفَّر لو من يوم فات
   var progress = load('progress', {});
   var doneSets = load('doneSets', {}); // { 'YYYY-MM-DD': [setKey,...] }
@@ -894,6 +902,7 @@
   }
   function savePrayerCfg() {
     save('prayer', prayerCfg);
+    applySettings(); // مواقيت مدينة جديدة ممكن تبدل المظهر التلقائي
     renderPrayer(); renderReminders();
     applyReminders();
   }
@@ -1333,13 +1342,22 @@
   }
 
   /* ---------- الإعدادات ---------- */
+  function effectiveTheme() {
+    var now = new Date();
+    return L.resolveTheme(settings.themeMode, now.getHours() + now.getMinutes() / 60, timesFor(now));
+  }
   function applySettings() {
-    document.documentElement.dataset.theme = settings.dark ? 'dark' : 'light';
-    if (window.HisnNative && window.HisnNative.setStatusBar) window.HisnNative.setStatusBar(settings.dark);
+    var theme = effectiveTheme();
+    document.documentElement.dataset.theme = theme;
+    if (window.HisnNative && window.HisnNative.setStatusBar) window.HisnNative.setStatusBar(theme === 'dark');
     document.documentElement.style.setProperty('--dhikr-size', settings.fontSize + 'px');
-    $('btn-theme').innerHTML = settings.dark ? ICONS.sun : ICONS.moon;
-    $('set-dark').classList.toggle('on', settings.dark);
-    $('set-dark').setAttribute('aria-checked', settings.dark);
+    $('btn-theme').innerHTML = theme === 'dark' ? ICONS.sun : ICONS.moon;
+    $('btn-theme').setAttribute('aria-label', theme === 'dark' ? 'المظهر الفاتح' : 'المظهر الداكن');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-theme-mode]'), function (btn) {
+      var on = btn.dataset.themeMode === settings.themeMode;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on);
+    });
     $('set-vibrate').classList.toggle('on', settings.vibrate);
     $('set-diacritics').classList.toggle('on', settings.diacritics);
     $('set-diacritics').setAttribute('aria-checked', settings.diacritics);
@@ -1362,8 +1380,21 @@
     $('btn-next').innerHTML = ICONS.next;
     $('about-line').textContent = 'حِصْني — نسخة بلال الخاصة  •  إصدار ' + arNum(VERSION) + '  •  يعمل دون إنترنت';
 
-    $('btn-theme').addEventListener('click', function () { updateSettings({ dark: !settings.dark }); });
-    $('set-dark').addEventListener('click', function () { updateSettings({ dark: !settings.dark }); });
+    // زرار فوق تبديل سريع يدوي عكس المظهر الحالي، ويرجع للتلقائي من الإعدادات
+    $('btn-theme').addEventListener('click', function () {
+      updateSettings({ themeMode: effectiveTheme() === 'dark' ? 'light' : 'dark' });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-theme-mode]'), function (btn) {
+      btn.addEventListener('click', function () { updateSettings({ themeMode: btn.dataset.themeMode }); });
+    });
+    // التلقائي يتبدل لوحده لو التطبيق مفتوح وقت دخول العصر أو الفجر
+    setInterval(function () {
+      if (settings.themeMode === 'auto' &&
+          document.documentElement.dataset.theme !== effectiveTheme()) applySettings();
+    }, 30000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && settings.themeMode === 'auto') applySettings();
+    });
     $('set-vibrate').addEventListener('click', function () { updateSettings({ vibrate: !settings.vibrate }); });
     $('set-diacritics').addEventListener('click', function () { updateSettings({ diacritics: !settings.diacritics }); });
     $('set-language').addEventListener('change', function (e) { updateSettings({ language: e.target.value }); renderNav(); });
