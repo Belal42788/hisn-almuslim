@@ -148,7 +148,7 @@
       $('date-greg').textContent = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
     } catch { $('date-weekday').textContent = ''; $('date-hijri').textContent = ''; $('date-greg').textContent = ''; }
 
-    var wirdKey = L.wirdForHour(now.getHours());
+    var wirdKey = L.wirdForTime(now.getHours() + now.getMinutes() / 60, timesFor(now));
     var wird = setByKey(wirdKey);
     var state = progressOf(wirdKey);
     var pct = Math.round(L.setProgress(wird.items, state) * 100);
@@ -1030,7 +1030,7 @@
     if (!m) return;
     var target = m[1];
     if (target === 'morning' || target === 'evening') openReader(target);
-    else if (target === 'wird') openReader(L.wirdForHour(new Date().getHours()));
+    else if (target === 'wird') { var wn = new Date(); openReader(L.wirdForTime(wn.getHours() + wn.getMinutes() / 60, timesFor(wn))); }
     else if (target === 'sleep' || target === 'waking') openReader(target);
     else if (target === 'hadith') { var h = hadithOfDay(); if (h) openReader(h.set.key, h.index); }
     else if (target === 'tasbih' || target === 'prayer') showView(target);

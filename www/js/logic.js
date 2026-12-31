@@ -42,9 +42,13 @@
     return out.slice(0, limit || 60);
   }
 
-  // ورد الوقت: الصباح من ٤ فجرًا حتى ٢ ظهرًا، وبعده المساء
-  function wirdForHour(hour) {
-    return hour >= 4 && hour < 14 ? 'morning' : 'evening';
+  // ورد الوقت بمواقيت الصلاة: الصباح من الفجر حتى العصر، والمساء من العصر حتى الفجر
+  // nowHours: الوقت الحالي بالساعات العشرية، times: مواقيت اليوم (fajr/asr بالساعات العشرية)
+  function wirdForTime(nowHours, times) {
+    if (!times || typeof times.fajr !== 'number' || typeof times.asr !== 'number') {
+      return nowHours >= 4 && nowHours < 15 ? 'morning' : 'evening';
+    }
+    return nowHours >= times.fajr && nowHours < times.asr ? 'morning' : 'evening';
   }
 
   /*
@@ -362,7 +366,7 @@
     stripDiacritics: stripDiacritics,
     normalizeArabic: normalizeArabic,
     searchAdhkar: searchAdhkar,
-    wirdForHour: wirdForHour,
+    wirdForTime: wirdForTime,
     tapCounter: tapCounter,
     setProgress: setProgress,
     dayKey: dayKey,

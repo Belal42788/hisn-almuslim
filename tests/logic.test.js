@@ -58,12 +58,17 @@ test('البحث يتجاهل التشكيل والهمزات', () => {
   assert.deepStrictEqual(L.searchAdhkar(sets, '   '), []);
 });
 
-test('ورد الوقت', () => {
-  assert.strictEqual(L.wirdForHour(5), 'morning');
-  assert.strictEqual(L.wirdForHour(13), 'morning');
-  assert.strictEqual(L.wirdForHour(16), 'evening');
-  assert.strictEqual(L.wirdForHour(23), 'evening');
-  assert.strictEqual(L.wirdForHour(2), 'evening');
+test('ورد الوقت بمواقيت الصلاة: المساء بعد العصر مش قبلها', () => {
+  // القاهرة 31 ديسمبر: الفجر 5:18 والعصر 14:47
+  const times = { fajr: 5.3, asr: 14 + 47 / 60 };
+  assert.strictEqual(L.wirdForTime(5.5, times), 'morning');
+  assert.strictEqual(L.wirdForTime(14 + 5 / 60, times), 'morning'); // 14:05 قبل العصر: صباح
+  assert.strictEqual(L.wirdForTime(14 + 46 / 60, times), 'morning');
+  assert.strictEqual(L.wirdForTime(14 + 47 / 60, times), 'evening'); // من العصر: مساء
+  assert.strictEqual(L.wirdForTime(16, times), 'evening');
+  assert.strictEqual(L.wirdForTime(23, times), 'evening');
+  assert.strictEqual(L.wirdForTime(2, times), 'evening'); // قبل الفجر: مساء
+  assert.strictEqual(L.wirdForTime(5.3, times), 'morning'); // من الفجر: صباح
 });
 
 test('العدّاد: انتقال تلقائي وإتمام الباب', () => {
