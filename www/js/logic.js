@@ -319,6 +319,14 @@
     if (i < order.length - 1 && now >= at(order[i + 1])) return 'missed';
     return 'due';
   }
+  // تنبيه «لسه ما صليتش؟»: بعد دخول وقت الصلاة بفترة يختارها المستخدم،
+  // ويرجع null لو التذكير مقفول أو الفترة مش صالحة
+  function missedPrayerReminderAt(prayerAt, cfg) {
+    if (!cfg || !cfg.missedOn) return null;
+    var m = +cfg.missedMinutes;
+    if ([15, 30, 45, 60].indexOf(m) === -1) m = 30;
+    return new Date(new Date(prayerAt).getTime() + m * 60000);
+  }
   function makeBackup(data, now) {
     return { app: 'hisni', version: 1, exportedAt: (now || new Date()).toISOString(), data: data || {} };
   }
@@ -331,6 +339,7 @@
     dailyIndex: dailyIndex,
     prayerStreak: prayerStreak,
     prayerTrackState: prayerTrackState,
+    missedPrayerReminderAt: missedPrayerReminderAt,
     makeBackup: makeBackup,
     parseBackup: parseBackup,
     iqamaMinutesFor: iqamaMinutesFor,

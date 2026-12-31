@@ -232,3 +232,12 @@ test('prayer track state: done, due, missed, upcoming', () => {
   assert.equal(L.prayerTrackState('isha', at(23, 0), times, []), 'due');
   assert.equal(L.prayerTrackState('fajr', at(12, 0), times, []), 'missed');
 });
+
+test('missed prayer reminder: on by default period, off, invalid period falls back', () => {
+  const at = new Date(2026, 11, 31, 11, 58);
+  assert.equal(L.missedPrayerReminderAt(at, { missedOn: true, missedMinutes: 30 }).getTime(), at.getTime() + 30 * 60000);
+  assert.equal(L.missedPrayerReminderAt(at, { missedOn: true, missedMinutes: 15 }).getMinutes(), 13);
+  assert.equal(L.missedPrayerReminderAt(at, { missedOn: false, missedMinutes: 30 }), null);
+  assert.equal(L.missedPrayerReminderAt(at, null), null);
+  assert.equal(L.missedPrayerReminderAt(at, { missedOn: true, missedMinutes: 99 }).getTime(), at.getTime() + 30 * 60000);
+});

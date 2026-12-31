@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.25.0';
+  var VERSION = '0.26.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -22,7 +22,8 @@
   var tasbih = load('tasbih', null); // {day, total, name, target, byName:{}}
   var prayerCfg = Object.assign({
     country: 'مصر', city: 'القاهرة', lat: 30.0444, lng: 31.2357, tz: 2, method: 'egypt', asrFactor: 1,
-    adhanOn: true, beforeMinutes: 10, adhanSound: 'adhan1', iqamaOn: true, iqamaMinutes: 15, iqamaPer: {}
+    adhanOn: true, beforeMinutes: 10, adhanSound: 'adhan1', iqamaOn: true, iqamaMinutes: 15, iqamaPer: {},
+    missedOn: true, missedMinutes: 30
   }, load('prayer', {}));
   var alarms = load('alarms', []);
   var prayerLog = load('prayerLog', {});
@@ -165,15 +166,10 @@
     $('btn-view-all').onclick = function () { showView('chapters'); };
     $('view-all-icon').innerHTML = ICONS.chev;
 
-    var st = streak();
-    $('streak-big').textContent = arNum(st) + (st === 1 ? ' يوم' : st === 2 ? ' يومان' : ' أيام');
-    var doneDays = wirdDoneDays();
-    var dots = '';
-    for (var i = 6; i >= 0; i--) {
-      var d = new Date(); d.setDate(d.getDate() - i);
-      dots += '<i class="' + (doneDays.indexOf(L.dayKey(d)) !== -1 ? 'on' : '') + '"></i>';
-    }
-    $('streak-dots').innerHTML = dots;
+    $('wird-streak').textContent = 'أيام وردك المتتالية: ' + arNum(streak());
+    $('all-chapters-sub').textContent = arNum(SETS.length) + ' بابًا من الكتاب';
+    $('all-chapters-icon').innerHTML = ICONS.book;
+    $('all-chapters').onclick = function () { showView('chapters'); };
 
     renderNextPrayerChip();
     renderPrayerTrack();
@@ -661,7 +657,6 @@
     }, 1000);
   }
   function prayerNotificationItems() {
-    if (!prayerCfg.adhanOn) return [];
     var items = [], id = 1000;
     for (var d = 0; d < 7; d++) {
       var date = new Date(); date.setDate(date.getDate() + d);
@@ -669,7 +664,15 @@
       ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(function (k) {
         var at = new Date(date); at.setHours(0, 0, 0, 0);
         at.setMinutes(Math.round(times[k] * 60));
-        if (at > new Date()) {
+        var missedAt = L.missedPrayerReminderAt(at, prayerCfg);
+        if (missedAt && missedAt > new Date() &&
+            (prayerLog[L.dayKey(date)] || []).indexOf(k) === -1) {
+          items.push({ id: id++, title: 'لسه ما صليتش ' + PRAYER_NAMES[k] + '؟',
+            body: 'عدى ' + (prayerCfg.missedMinutes || 30) + ' دقيقة على وقت ' + PRAYER_NAMES[k] +
+              '، لو صليتها علّم «صليت» في التطبيق',
+            at: missedAt, channelId: 'hisn_chime', extra: { target: 'prayer' } });
+        }
+        if (prayerCfg.adhanOn && at > new Date()) {
           var chan = prayerCfg.adhanSound === 'none' ? 'hisn_quiet' : 'hisn_' + (prayerCfg.adhanSound || 'adhan1');
           items.push({ id: id++, title: 'حان وقت صلاة ' + PRAYER_NAMES[k], body: 'الله أكبر، حان الآن وقت صلاة ' + PRAYER_NAMES[k] + ' في ' + prayerCfg.city, at: at, channelId: chan, extra: { target: 'prayer' } });
           if (prayerCfg.beforeMinutes > 0) {
@@ -694,6 +697,7 @@
     if (i === -1) { prayerLog[day].push(k); buzz('complete'); } else prayerLog[day].splice(i, 1);
     save('prayerLog', prayerLog);
     renderPrayerTrack();
+    applyReminders(true); // إعادة جدولة: تنبيه «لسه ما صليتش» للصلاة المؤشرة يتلغي
   }
   var TRACK_LABEL = { done: 'صليت', due: 'صليت؟', missed: 'فاتت', upcoming: 'لسه' };
   function trackButtons(today) {
@@ -1057,7 +1061,7 @@
     });
     return { daily: daily, at: at };
   }
-  function applyReminders() {
+  function applyReminders(silent) {
     save('reminders', reminders);
     save('alarms', alarms);
     var items = buildReminderItems();
@@ -1065,7 +1069,7 @@
     window.HisnNative.scheduleDaily(items.concat(al.daily),
       prayerNotificationItems().concat(fastingFridayItems()).concat(al.at)).then(function (res) {
       if (res.denied) toast('إذن التنبيهات مرفوض، فعّله من إعدادات التليفون');
-      else if (res.native) toast('اتظبطت التنبيهات');
+      else if (res.native && !silent) toast('اتظبطت التنبيهات');
     }).catch(function () {});
   }
   function renderReminders() {
@@ -1195,6 +1199,9 @@
     $('set-diacritics').classList.toggle('on', settings.diacritics);
     $('set-diacritics').setAttribute('aria-checked', settings.diacritics);
     $('set-vibrate').setAttribute('aria-checked', settings.vibrate);
+    $('set-missed-on').classList.toggle('on', prayerCfg.missedOn !== false);
+    $('set-missed-on').setAttribute('aria-checked', prayerCfg.missedOn !== false);
+    $('set-missed-minutes').value = String(prayerCfg.missedMinutes || 30);
     $('set-font').value = settings.fontSize;
     $('set-language').value = settings.language || 'ar';
     window.HisnI18n.setLanguage(settings.language || 'ar');
@@ -1236,6 +1243,14 @@
       toast('أُضيف إلى أذكارك الخاصة');
     });
     $('set-font').addEventListener('input', function (e) { updateSettings({ fontSize: +e.target.value }); });
+    $('set-missed-on').addEventListener('click', function () {
+      prayerCfg.missedOn = prayerCfg.missedOn === false;
+      save('prayer', prayerCfg); applySettings(); applyReminders();
+    });
+    $('set-missed-minutes').addEventListener('change', function (e) {
+      prayerCfg.missedMinutes = +e.target.value;
+      save('prayer', prayerCfg); applyReminders();
+    });
 
     $('btn-back').addEventListener('click', function () { showView('home'); });
     $('dhikr-card').addEventListener('click', tapDhikr);

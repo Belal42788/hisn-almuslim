@@ -33,6 +33,7 @@
     <h2 class="wird-title" id="wird-title">أذكار الصباح</h2>
     <p class="wird-sub" id="wird-sub"></p>
     <div class="wird-chips" id="wird-meta"></div>
+    <p class="wird-streak" id="wird-streak"></p>
     <span class="wird-btn"><span id="wird-btn-label">ابدأ الآن</span><i id="wird-btn-icon"></i></span>
   </section>
 
@@ -43,12 +44,12 @@
       <span class="duo-muted" id="next-prayer-sub"></span>
       <span class="bar"><i id="next-prayer-bar"></i></span>
     </button>
-    <div class="duo-card">
-      <small data-i18n="streakTitle">سلسلتك اليومية</small>
-      <span class="duo-big" id="streak-big"></span>
-      <span class="duo-muted" data-i18n="streakSub">واصل الحفاظ عليها</span>
-      <span class="dots" id="streak-dots"></span>
-    </div>
+    <button class="duo-card all-chapters" id="all-chapters">
+      <small>حصن المسلم كله</small>
+      <span class="duo-big">كل الأبواب</span>
+      <span class="duo-muted" id="all-chapters-sub"></span>
+      <span class="all-chapters-go" id="all-chapters-icon"></span>
+    </button>
   </div>
 
   <section class="home-track" aria-label="متابعة صلوات اليوم">
@@ -382,6 +383,21 @@
     </div>
     <div class="section-head" style="margin-top:26px"><h2 data-i18n="reminders">التنبيهات</h2></div>
     <div class="setting-card" id="reminders-card"></div>
+    <div class="setting-card" style="margin-top:14px">
+      <div class="setting-row">
+        <div><div class="setting-name">تذكير لو ما صليتش</div><div class="muted small">لو عدت فترة على وقت الصلاة ولسه ما علّمتش «صليت» ييجي تنبيه «لسه ما صليتش؟» ويفتح شاشة الصلاة</div></div>
+        <button class="switch" id="set-missed-on" role="switch" aria-label="تذكير لو ما صليتش"><span></span></button>
+      </div>
+      <div class="setting-row col">
+        <div class="setting-name">يفكرك بعد وقت الصلاة بـ</div>
+        <select id="set-missed-minutes">
+          <option value="15">15 دقيقة</option>
+          <option value="30">30 دقيقة</option>
+          <option value="45">45 دقيقة</option>
+          <option value="60">60 دقيقة</option>
+        </select>
+      </div>
+    </div>
     <div class="note-box" id="reminders-note"></div>
     <div class="section-head" style="margin-top:26px"><h2>المنبهات</h2></div>
     <div class="setting-card" id="alarms-card"></div>
