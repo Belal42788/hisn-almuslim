@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.16.0';
+  var VERSION = '0.17.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -52,7 +52,7 @@
   var ICONS = {
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>',
     settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="17" r="2.2"/></svg>',
-    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5273 1.8525A10.1988 10.1988 0 1 0 21.8913 15.4133A8.159 8.159 0 0 1 13.5273 1.8525Z"/></svg>',
     sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></svg>',
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>',
     chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>',
@@ -142,7 +142,7 @@
       '<span><bdi>' + arNum(state.index) + ' / ' + arNum(wird.items.length) + '</bdi></span>';
     $('wird-btn-label').textContent = window.HisnI18n.t(state.index > 0 && !done ? 'continueNow' : 'startNow');
     $('wird-btn-icon').innerHTML = ICONS.chev;
-    $('wird-orb').innerHTML = '<img src="img/' + (wirdKey === 'morning' ? 'wird-sun.png' : 'i-evening.png') + '" alt="">';
+    $('wird-card').classList.toggle('evening', wirdKey !== 'morning');
     $('wird-card').onclick = function () { openReader(wirdKey); };
     $('btn-view-all').onclick = function () { showView('chapters'); };
     $('view-all-icon').innerHTML = ICONS.chev;
@@ -161,10 +161,11 @@
     renderTiles();
   }
 
+  /* أيقونات المداخل جاهزة من Islamicons (MIT) — الرخصة في docs/LICENSE-islamicons.txt */
   var TILES = [
-    { setKey: 'morning', img: 'i-morning.png' }, { setKey: 'evening', img: 'i-evening.png' },
-    { setKey: 'after_prayer', img: 'i-prayer.png' }, { setKey: 'sleep', img: 'i-sleep.png' },
-    { ruqya: true, img: 'i-ruqya.png' }, { view: 'tasbih', img: 'i-tasbih.png' }
+    { setKey: 'morning', img: 'icons/adhkar-morning.svg' }, { setKey: 'evening', img: 'icons/adhkar-evening.svg' },
+    { setKey: 'after_prayer', img: 'icons/adhkar-prayer.svg' }, { setKey: 'sleep', img: 'icons/adhkar-sleep.svg' },
+    { ruqya: true, img: 'icons/ruqyah.svg' }, { view: 'tasbih', img: 'icons/prayer-beads.svg' }
   ];
   function tileLabel(t) {
     if (t.setKey) return window.HisnI18n.t('tile_' + t.setKey);
@@ -180,7 +181,7 @@
   function renderTiles() {
     $('home-tiles').innerHTML = TILES.map(function (t, i) {
       return '<button class="tile" data-tile="' + i + '">' +
-        '<img class="tile-img" src="img/' + t.img + '" alt="">' +
+        '<span class="tile-med"><img src="img/' + t.img + '" alt=""></span>' +
         '<span class="tile-text"><span class="tile-label">' + esc(tileLabel(t)) + '</span>' +
         '<span class="tile-sub">' + esc(tileSub(t)) + '</span></span></button>';
     }).join('');
