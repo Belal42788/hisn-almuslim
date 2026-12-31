@@ -26,20 +26,88 @@
       .toLowerCase();
   }
 
-  function searchAdhkar(sets, query, limit) {
+  /* بحث بالحاجة/الموضوع: كلمات بلال اليومية تتوصل لأبواب الكتاب
+     (قلق -> الهم والحزن والكرب، سفر -> السفر والركوب...). */
+  var TOPICS = {
+    'قلق': ['هم', 'حزن', 'كرب'], 'توتر': ['هم', 'حزن', 'كرب'], 'ضيق': ['هم', 'كرب'],
+    'هم': ['هم', 'حزن', 'كرب'], 'حزن': ['حزن', 'هم'], 'كرب': ['كرب', 'هم'],
+    'سفر': ['سفر', 'ركوب', 'مسافر'], 'مسافر': ['سفر', 'مسافر', 'ركوب'], 'طريق': ['سفر', 'ركوب'],
+    'نوم': ['نوم', 'تقلب', 'فزع'], 'ارق': ['نوم', 'تقلب'], 'فزع': ['فزع', 'نوم'],
+    'مرض': ['مريض', 'وجع', 'يعوذ'], 'شفاء': ['مريض', 'وجع', 'يعوذ'], 'وجع': ['وجع', 'مريض'],
+    'الم': ['وجع', 'مريض'], 'رزق': ['دين', 'قضاء'], 'دين': ['دين', 'قضاء'],
+    'فلوس': ['دين', 'قضاء'], 'مال': ['دين', 'قضاء'],
+    'خوف': ['خاف', 'خوف', 'فزع'], 'خايف': ['خاف', 'خوف'],
+    'غضب': ['غضب'], 'عصبي': ['غضب'],
+    'وسوسه': ['وسوسه', 'شيطان'], 'شيطان': ['شيطان', 'وساوس'],
+    'مطر': ['مطر', 'استسقاء'], 'رعد': ['رعد'], 'ريح': ['ريح'],
+    'استغفار': ['استغفار', 'توبه'], 'توبه': ['توبه', 'استغفار'], 'ذنب': ['اذنب', 'استغفار'],
+    'حفظ': ['يعوذ', 'عين', 'شيطان'], 'حمايه': ['يعوذ', 'عين'], 'عين': ['عين', 'يعوذ'],
+    'زواج': ['متزوج', 'زوجه'], 'اكل': ['طعام'], 'طعام': ['طعام'],
+    'مسجد': ['مسجد'], 'وضوء': ['وضوء'], 'بيت': ['منزل'], 'منزل': ['منزل'],
+    'موت': ['ميت', 'قبر'], 'ميت': ['ميت'], 'استخاره': ['استخاره'], 'قرار': ['استخاره'],
+    'صباح': ['صباح'], 'مساء': ['مساء'], 'استيقاظ': ['استيقاظ'], 'صلاه': ['صلاه', 'سلام']
+  };
+  function topicTerms(query) {
+    var q = normalizeArabic(query), terms = [];
+    Object.keys(TOPICS).forEach(function (k) {
+      if (q.indexOf(normalizeArabic(k)) !== -1) {
+        TOPICS[k].forEach(function (t) { if (terms.indexOf(t) === -1) terms.push(t); });
+      }
+    });
+    return terms;
+  }
+  function chapterScore(set, q, words, terms) {
+    var title = normalizeArabic(set.title_ar), score = 0;
+    if (title.indexOf(q) !== -1) score += 50;
+    words.forEach(function (w) { if (title.indexOf(w) !== -1) score += 12; });
+    terms.forEach(function (t, i) { if (title.indexOf(normalizeArabic(t)) !== -1) score += i === 0 ? 20 : 12; });
+    if (score > 0) score += Math.min(set.items.length, 15) / 3 + Math.max(0, 30 - title.length) / 3;
+    if (score > 0 && ['morning', 'evening', 'sleep', 'waking', 'after_prayer'].indexOf(set.key) !== -1) score += 8;
+    return score;
+  }
+  function searchChapters(sets, query) {
+    var q = normalizeArabic(query);
+    if (!q) return sets.slice();
+    var words = q.split(' '), terms = topicTerms(query);
+    return sets.map(function (set) { return { set: set, score: chapterScore(set, q, words, terms) }; })
+      .filter(function (r) { return r.score > 0; })
+      .sort(function (a, b) { return b.score - a.score; })
+      .map(function (r) { return r.set; });
+  }
+  function searchAdhkar(sets, query, limit, explainMap) {
     var q = normalizeArabic(query);
     if (!q) return [];
-    var words = q.split(' ');
-    var out = [];
+    var words = q.split(' '), terms = topicTerms(query), out = [];
     sets.forEach(function (set) {
-      var titleHit = normalizeArabic(set.title_ar).indexOf(q) !== -1;
+      var cScore = chapterScore(set, q, words, terms);
       set.items.forEach(function (item, index) {
+        var explain = explainMap && explainMap[set.key] ? explainMap[set.key][index] || '' : '';
         var hay = normalizeArabic(item.arabic + ' ' + (item.source_ar || ''));
-        var ok = words.every(function (w) { return hay.indexOf(w) !== -1; });
-        if (ok || titleHit) out.push({ setKey: set.key, setTitle: set.title_ar, index: index, item: item });
+        var exHay = normalizeArabic(explain);
+        var textOk = words.every(function (w) { return hay.indexOf(w) !== -1; });
+        var exOk = words.every(function (w) { return exHay.indexOf(w) !== -1; });
+        var score = cScore;
+        if (hay.indexOf(q) !== -1) score += 40;
+        if (textOk) score += 25;
+        if (exOk) score += 15;
+        terms.forEach(function (t) {
+          var nt = normalizeArabic(t);
+          if (hay.indexOf(nt) !== -1) score += 6;
+          if (exHay.indexOf(nt) !== -1) score += 4;
+        });
+        if (textOk || exOk || cScore >= 20) {
+          out.push({ setKey: set.key, setTitle: set.title_ar, index: index, item: item, score: score });
+        }
       });
     });
+    out.sort(function (a, b) { return b.score - a.score; });
     return out.slice(0, limit || 60);
+  }
+  function searchAll(sets, query, explainMap) {
+    return {
+      chapters: searchChapters(sets, query),
+      items: searchAdhkar(sets, query, 60, explainMap)
+    };
   }
 
   // ورد الوقت بمواقيت الصلاة: الصباح من الفجر حتى العصر، والمساء من العصر حتى الفجر
@@ -366,6 +434,8 @@
     stripDiacritics: stripDiacritics,
     normalizeArabic: normalizeArabic,
     searchAdhkar: searchAdhkar,
+    searchChapters: searchChapters,
+    searchAll: searchAll,
     wirdForTime: wirdForTime,
     tapCounter: tapCounter,
     setProgress: setProgress,

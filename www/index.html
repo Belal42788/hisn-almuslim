@@ -23,11 +23,14 @@
         <b id="date-hijri"></b>
         <span id="date-greg"></span>
       </div>
-      <button class="icon-btn theme-btn" id="btn-search" aria-label="البحث"></button>
       <button class="icon-btn theme-btn" id="btn-theme" aria-label="الوضع الليلي"></button>
     </div>
   </header>
   <div class="rule" aria-hidden="true"><i></i></div>
+  <button class="home-search" id="home-search" type="button" aria-label="ابحث في الأذكار والأبواب">
+    <span class="home-search-icon" id="home-search-icon"></span>
+    <span class="home-search-text">ابحث في الأذكار… قلق، سفر، نوم</span>
+  </button>
 
   <section class="wird" id="wird-card" role="button" tabindex="0" aria-label="ابدأ ورد اليوم">
     <span class="wird-tag" id="wird-label">ورد اليوم</span>
@@ -75,6 +78,10 @@
     <span class="head-count" id="chapters-count"></span>
   </header>
   <section class="section">
+    <div class="search-box chapters-search">
+      <span class="s-icon" id="chapters-search-icon"></span>
+      <input type="text" id="chapters-search-input" placeholder="ابحث في الأبواب… هم، سفر، نوم" autocomplete="off" aria-label="ابحث في أبواب حصن المسلم">
+    </div>
     <article class="hadith-card" id="hadith-card" role="button" tabindex="0" aria-label="افتح باب حديث اليوم">
       <div class="hadith-head"><span class="hadith-tag">حديث اليوم من حصن المسلم</span><span class="hadith-when" id="hadith-when"></span></div>
       <p class="hadith-text" id="hadith-text"></p>
@@ -145,8 +152,9 @@
   <section class="section">
     <div class="search-box">
       <span class="s-icon" id="search-icon"></span>
-      <input type="text" id="search-input" placeholder="ابحث بكلمة من الذكر، من غير تشكيل" autocomplete="off">
+      <input type="text" id="search-input" placeholder="ابحث بكلمة أو حاجة… قلق، سفر، نوم" autocomplete="off">
     </div>
+    <div class="topic-chips" id="topic-chips" aria-label="ابحث بالحاجة"></div>
     <div id="search-results"></div>
   </section>
 </main>

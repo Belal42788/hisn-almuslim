@@ -837,3 +837,49 @@ html[data-theme="dark"] .prayer-hero-tag{background:rgba(6,35,28,.55);color:#eaf
 .track-btn.st-notprayed .track-check{background:#c0392b;border-color:#c0392b;color:#fff;font-weight:800}
 .track-btn.st-notprayed .track-state{color:#a93226;font-weight:800}
 html[data-theme="dark"] .track-btn.st-notprayed{background:#3a2420;color:#e8b4a6}
+
+/* ---------- v0.32: بحث بارز (بلال طلب البحث وهو موجود أيقونة بس) ---------- */
+.home-search{flex:none;display:flex;align-items:center;gap:10px;margin:0 15px 9px;
+  min-height:48px;padding:8px 16px;background:var(--card);border:1.5px solid var(--turq);
+  border-radius:999px;text-align:start;box-shadow:0 4px 14px rgba(11,92,72,.10)}
+.home-search:active{transform:scale(.99)}
+.home-search-icon{display:grid;place-items:center;color:var(--teal);flex:none}
+.home-search-icon svg{width:21px;height:21px}
+.home-search-text{font-size:14.5px;font-weight:600;color:var(--muted2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chapters-search{margin:4px 0 12px;border-color:var(--turq)}
+.topic-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.topic-chip{min-height:38px;padding:6px 14px;border-radius:999px;background:var(--pale);
+  border:1px solid var(--line);color:var(--emerald);font-size:13.5px;font-weight:700}
+.topic-chip:active{transform:scale(.97)}
+.search-group{font-family:var(--font-head);font-size:19px;color:var(--emerald);margin-top:4px}
+.result-chapter{border-color:var(--turq);background:var(--pale)}
+.result-chapter-title{display:block;font-family:var(--font-head);font-size:21px;line-height:1.6;color:var(--ink)}
+.result-meta{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+/* ضغط بسيط عشان شريط البحث يدخل الرئيسية من غير ما يزحمها */
+#view-home .rule{margin-bottom:8px}
+#view-home .wird{padding-top:11px;padding-bottom:10px}
+#view-home .home-tiles{grid-template-rows:repeat(3,minmax(52px,1fr))}
+#view-home .tile{min-height:52px}
+@media (max-height:820px){
+  .home-search{min-height:44px;margin-bottom:7px}
+  .home-search-text{font-size:13.5px}
+  #view-home .tile{min-height:50px}
+  #view-home .home-tiles{grid-template-rows:repeat(3,minmax(50px,1fr))}
+}
+/* ضغط الرئيسية بعد شريط البحث عشان تكمل من غير سكرول على 412x892 */
+#view-home .top{padding-top:calc(9px + env(safe-area-inset-top))}
+.home-search{min-height:45px;margin-bottom:7px}
+#view-home .wird{padding:9px 18px 9px}
+#view-home .wird-chips{margin:5px 0 6px}
+#view-home .wird-streak{margin-bottom:8px}
+#view-home .duo{margin-top:6px}
+#view-home .duo-card{padding:7px 14px}
+.home-track{margin-top:6px;padding:6px 11px 7px}
+.home-track .track-ask{padding:5px 11px;margin-bottom:6px}
+.home-track-row .track-btn{min-height:47px}
+.all-chapters-strip{min-height:41px;margin-top:6px;padding:5px 14px}
+#view-home .browse-head{padding:5px 20px 4px}
+#view-home .browse-head h3{font-size:20px}
+#view-home .home-tiles{gap:7px;grid-template-rows:repeat(3,minmax(50px,1fr))}
+#view-home .tile{min-height:50px;padding:5px 11px}
+#view-home .tile-med{width:38px;height:38px}

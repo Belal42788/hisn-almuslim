@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.31.0';
+  var VERSION = '0.32.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -289,8 +289,14 @@
 
   function renderChapters() {
     renderHadith();
-    $('chapters-count').textContent = arNum(SETS.length) + ' بابًا';
-    $('chapters').innerHTML = SETS.map(function (set, i) {
+    var q = $('chapters-search-input') ? $('chapters-search-input').value : '';
+    var shown = L.searchChapters(SETS, q);
+    if (q.trim()) $('hadith-card').classList.add('hidden');
+    $('chapters-count').textContent = q.trim()
+      ? arNum(shown.length) + ' من ' + arNum(SETS.length) + ' بابًا'
+      : arNum(SETS.length) + ' بابًا';
+    $('chapters').innerHTML = shown.length ? shown.map(function (set) {
+      var i = SETS.indexOf(set);
       var st = progressOf(set.key);
       var p = L.setProgress(set.items, st);
       var done = isDoneToday(set.key);
@@ -301,7 +307,7 @@
         (done ? '  •  أتممته اليوم' : p > 0 ? '  •  ' + '<bdi>' + arNum(Math.round(p * 100)) + '%</bdi>' : '') + '</span>' +
         (p > 0 && !done ? '<span class="chapter-bar"><i style="width:' + Math.round(p * 100) + '%"></i></span>' : '') +
         '</span><span class="chapter-chev">' + ICONS.chev + '</span></button>';
-    }).join('');
+    }).join('') : '<div class="empty"><span class="big">لا أبواب مطابقة</span>جرّب: هم، سفر، نوم، شفاء</div>';
     Array.prototype.forEach.call($('chapters').children, function (btn) {
       btn.addEventListener('click', function () { openReader(btn.dataset.key); });
     });
@@ -382,23 +388,58 @@
   }
 
   /* ---------- البحث ---------- */
+  var TOPIC_CHIPS = ['الهم والقلق', 'السفر', 'النوم', 'الشفاء', 'الدين والرزق', 'الخوف', 'الغضب', 'الاستغفار'];
+  function renderTopicChips() {
+    $('topic-chips').innerHTML = TOPIC_CHIPS.map(function (t) {
+      return '<button class="topic-chip" type="button" data-topic="' + esc(t) + '">' + esc(t) + '</button>';
+    }).join('');
+    Array.prototype.forEach.call($('topic-chips').children, function (btn) {
+      btn.addEventListener('click', function () {
+        $('search-input').value = btn.dataset.topic;
+        renderSearch(btn.dataset.topic);
+      });
+    });
+  }
   function renderSearch(query) {
     var box = $('search-results');
     if (!query.trim()) {
-      box.innerHTML = '<div class="empty"><span class="big">ابحث في ' + SETS.reduce(function(a,s){return a+s.items.length;},0) + ' ذكرًا</span>جرّب: استغفر الله، أو دعاء السفر، أو الهم والحزن</div>';
+      box.innerHTML = '<div class="empty"><span class="big">ابحث في ' + arNum(SETS.reduce(function(a,s){return a+s.items.length;},0)) + ' ذكرًا و' + arNum(SETS.length) + ' بابًا</span>بكلمة من الذكر من غير تشكيل، أو بحاجتك: قلق، سفر، نوم، شفاء</div>';
       return;
     }
-    var results = L.searchAdhkar(SETS, query);
-    box.innerHTML = results.length ? results.map(function (r, i) {
-      return '<button class="result" data-r="' + i + '"><span class="result-set">' + esc(r.setTitle) + '</span>' +
-        '<span class="result-text" style="display:block">' + esc(displayText(r.item.arabic)) + '</span></button>';
-    }).join('') : '<div class="empty"><span class="big">لا نتائج</span>جرّب كلمة أقصر أو من غير همزات</div>';
+    var explainMap = window.HisnExplain ? window.HisnExplain.EXPLAIN : null;
+    var found = L.searchAll(SETS, query, explainMap);
+    var chapters = found.chapters.slice(0, 6), results = found.items;
+    var html = '';
+    if (chapters.length) {
+      html += '<div class="search-group">أبواب مطابقة</div>' + chapters.map(function (set) {
+        return '<button class="result result-chapter" data-chapter="' + set.key + '">' +
+          '<span class="result-set">باب من حصن المسلم</span>' +
+          '<span class="result-chapter-title">' + esc(set.title_ar) + '</span>' +
+          '<span class="result-meta">' + arNum(set.items.length) + ' ذكرًا — اضغط لفتح الباب</span></button>';
+      }).join('');
+    }
+    if (results.length) {
+      html += '<div class="search-group">' + arNum(results.length) + ' أذكار مطابقة</div>' + results.map(function (r, i) {
+        return '<button class="result" data-r="' + i + '"><span class="result-set">' + esc(r.setTitle) + '</span>' +
+          '<span class="result-text" style="display:block">' + esc(displayText(r.item.arabic)) + '</span></button>';
+      }).join('');
+    }
+    box.innerHTML = html || '<div class="empty"><span class="big">لا نتائج</span>جرّب كلمة أقصر، أو حاجة زي: قلق، سفر، نوم</div>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-chapter]'), function (btn) {
+      btn.addEventListener('click', function () { openReader(btn.dataset.chapter); });
+    });
     Array.prototype.forEach.call(box.querySelectorAll('[data-r]'), function (btn) {
       btn.addEventListener('click', function () {
         var r = results[+btn.dataset.r];
         openReader(r.setKey, r.index);
       });
     });
+  }
+  function openSearch(query) {
+    showView('search');
+    if (typeof query === 'string') $('search-input').value = query;
+    renderSearch($('search-input').value);
+    setTimeout(function () { $('search-input').focus(); }, 60);
   }
 
   function ruqyaSet() {
@@ -1312,9 +1353,12 @@
     $('set-diacritics').addEventListener('click', function () { updateSettings({ diacritics: !settings.diacritics }); });
     $('set-language').addEventListener('change', function (e) { updateSettings({ language: e.target.value }); renderNav(); });
     $('search-icon').innerHTML = ICONS.search;
-    $('btn-search').innerHTML = ICONS.search;
-    $('btn-search').addEventListener('click', function () { showView('search'); });
+    $('home-search-icon').innerHTML = ICONS.search;
+    $('chapters-search-icon').innerHTML = ICONS.search;
+    $('home-search').addEventListener('click', function () { openSearch(''); });
+    $('chapters-search-input').addEventListener('input', renderChapters);
     $('search-input').addEventListener('input', function (e) { renderSearch(e.target.value); });
+    renderTopicChips();
     renderSearch('');
     $('custom-form').addEventListener('submit', function (e) {
       e.preventDefault();

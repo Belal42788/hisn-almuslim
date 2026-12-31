@@ -58,6 +58,21 @@ test('البحث يتجاهل التشكيل والهمزات', () => {
   assert.deepStrictEqual(L.searchAdhkar(sets, '   '), []);
 });
 
+test('البحث بالحاجة يوصل لأبواب الكتاب', () => {
+  const sets = data.sets;
+  const anxiety = L.searchChapters(sets, 'قلق').map(s => s.key);
+  assert.ok(anxiety.includes('ch-035'), 'قلق -> الهم والحزن: ' + anxiety);
+  assert.ok(anxiety.includes('ch-036'), 'قلق -> الكرب: ' + anxiety);
+  assert.ok(L.searchChapters(sets, 'سفر').some(s => s.key === 'ch-097'));
+  assert.ok(L.searchChapters(sets, 'نوم').some(s => s.key === 'sleep'));
+  assert.ok(L.searchChapters(sets, 'شفاء').some(s => s.key === 'ch-050'));
+  const items = L.searchAdhkar(sets, 'قلق');
+  assert.ok(items.length >= 2 && items.some(r => r.setKey === 'ch-035'));
+  const all = L.searchAll(sets, 'سفر');
+  assert.ok(all.chapters.length >= 1 && all.items.length >= 1);
+  assert.strictEqual(L.searchChapters(sets, '').length, 133);
+});
+
 test('ورد الوقت بمواقيت الصلاة: المساء بعد العصر مش قبلها', () => {
   // القاهرة 31 ديسمبر: الفجر 5:18 والعصر 14:47
   const times = { fajr: 5.3, asr: 14 + 47 / 60 };
