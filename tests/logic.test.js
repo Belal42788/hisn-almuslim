@@ -168,3 +168,15 @@ test('الهجري وأيام الصيام', () => {
     if (d.types.includes('white')) assert.ok(d.hijri.day >= 13 && d.hijri.day <= 15);
   }
 });
+
+/* شرح الأذكار v0.9 (بيانات فقط، الربط بالواجهة مع التصميم الجديد) */
+const explain = require('../www/js/explain.js');
+test('شرح الأبواب الأساسية كامل ومقابل لترتيب البيانات', () => {
+  for (const key of ['morning', 'evening', 'sleep', 'waking', 'after_prayer']) {
+    const set = data.sets.find(s => s.key === key);
+    assert.equal(explain.EXPLAIN[key].length, set.items.length, key);
+    set.items.forEach((_, i) => assert.ok(explain.getExplanation(key, i).length > 40, key + ' ' + i));
+  }
+  assert.deepEqual(explain.coverage(data.sets), { explained: 73, total: 302 });
+  assert.equal(explain.getExplanation('ch-002', 0), null);
+});
