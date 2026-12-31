@@ -6,16 +6,15 @@
   }
   var isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 
+  /* اهتزاز خفيف جدًا: نبضة واحدة قصيرة عند الإتمام بس،
+     ولا شيء مع كل عدّة (بلال: الاهتزاز كان رخم) */
   function vibrate(pattern) {
+    if (pattern !== 'complete') return;
     var haptics = plugin('Haptics');
     if (haptics) {
-      try {
-        if (pattern === 'complete') haptics.notification({ type: 'SUCCESS' });
-        else haptics.impact({ style: 'LIGHT' });
-        return;
-      } catch { /* نكمل للبديل */ }
+      try { haptics.impact({ style: 'LIGHT' }); return; } catch { /* نكمل للبديل */ }
     }
-    if (navigator.vibrate) navigator.vibrate(pattern === 'complete' ? [30, 60, 30] : 18);
+    if (navigator.vibrate) navigator.vibrate(25);
   }
 
   function shareText(title, text) {

@@ -400,3 +400,71 @@ body{min-height:100dvh}
   .foot{display:none}
   .tile-med{width:38px;height:38px}
 }
+
+/* ---------- v0.18.2: ضغط الرئيسية على مقاس بلال الحقيقي ----------
+   لقطة A34 أظهرت: «الظهر» خارج بطاقتها، نص الورد سطرين، والمداخل
+   مقصوصة ورا التنقل، والخطوط كبيرة (تكبير خط النظام في WebView).
+   الحل: منع تكبير النص التلقائي، خطوط clamp أصغر بهامش أمان لتكبير
+   120%، والرئيسية عمود مرن بارتفاع الشاشة والمداخل تاخد الباقي. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#view-home{display:flex;flex-direction:column;height:100dvh;
+  padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+#view-home .foot{display:none}
+#view-home .top{flex:none;padding:calc(14px + env(safe-area-inset-top)) 18px 2px}
+#view-home .brand .app-title{font-size:clamp(27px,8vw,34px);line-height:1.1}
+#view-home .brand .tagline{font-size:11.5px}
+#view-home .date-box{font-size:11.5px;line-height:1.55}
+#view-home .date-box b{font-size:13px}
+#view-home .icon-btn{width:37px;height:37px}
+#view-home .icon-btn svg{width:19px;height:19px}
+#view-home .rule{flex:none;margin:7px 20px 10px}
+#view-home .wird{flex:none;margin-inline:15px;padding:13px 18px 12px;border-radius:24px}
+#view-home .wird-tag{font-size:11.5px;padding:2px 12px}
+#view-home .wird-title{font-size:clamp(25px,7.4vw,33px);line-height:1.25;margin-top:3px;
+  max-width:calc(100% - 84px)}
+#view-home .wird-sub{font-size:12px;line-height:1.6;white-space:nowrap;
+  max-width:calc(100% - 84px)}
+#view-home .wird-chips{font-size:11px;gap:7px;margin:7px 0 9px;flex-wrap:nowrap;
+  white-space:nowrap;max-width:calc(100% - 84px)}
+#view-home .wird-btn{font-size:15px;padding:6px 18px 6px 6px;gap:8px}
+[dir="ltr"] #view-home .wird-btn{padding:6px 6px 6px 18px}
+#view-home .wird-btn i{width:29px;height:29px}
+#view-home .duo{flex:none;gap:10px;margin:10px 15px 0}
+#view-home .duo-card{padding:10px 12px;border-radius:18px}
+#view-home .duo-card small{font-size:11.5px}
+#view-home .duo-big{font-size:min(17.5px,4.05vw);letter-spacing:-.3px;margin:2px 0;
+  overflow:hidden;text-overflow:clip}
+#view-home .duo-muted{font-size:12px;white-space:nowrap}
+#view-home .duo-card .bar,#view-home .dots{margin-top:8px}
+#view-home .zellige{flex:none;height:19px;margin-top:9px}
+#view-home .browse-head{flex:none;padding:8px 20px 6px}
+#view-home .browse-head h3{font-size:21px;line-height:1.3}
+#view-home .view-all{font-size:12.5px}
+#view-home .home-tiles{flex:1;min-height:0;grid-template-rows:repeat(3,1fr);
+  gap:8px;padding:0 15px}
+#view-home .tile{min-height:0;padding:5px 10px;gap:8px;border-radius:16px}
+#view-home .tile-med{width:41px;height:41px}
+#view-home .tile-med svg{width:23px;height:23px}
+#view-home .tile-label{font-size:13px;line-height:1.35}
+#view-home .tile-sub{font-size:11.5px}
+.bottom-nav{padding:6px 4px calc(7px + env(safe-area-inset-bottom))}
+.nav-item{font-size:10.5px;padding:4px 2px;gap:1px}
+.nav-item svg{width:20px;height:20px}
+@media (max-height:760px){
+  #view-home .brand .tagline{display:block}
+  #view-home .wird-sub{display:block}
+  #view-home .wird{padding:11px 16px 10px}
+  #view-home .wird-title{font-size:clamp(24px,7vw,30px)}
+  #view-home .duo-card{padding:8px 11px}
+  #view-home .tile-med{width:37px;height:37px}
+  #view-home .tile-med svg{width:21px;height:21px}
+}
+
+/* safe-area: شريط الإشعارات فوق والإيماءات تحت يفضلوا واضحين،
+   والمحتوى ما يدخلش تحتهم في أي شاشة */
+.page-head{padding-top:calc(20px + env(safe-area-inset-top))}
+.reader-top{padding-top:calc(16px + env(safe-area-inset-top))}
+.view{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+#view-home{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+.qibla-needle{transition:transform .15s linear}
+.qibla-dial.aligned{border-color:var(--teal);box-shadow:0 0 0 4px var(--pale)}

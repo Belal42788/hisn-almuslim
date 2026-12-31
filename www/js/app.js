@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.18.1';
+  var VERSION = '0.18.2';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -598,16 +598,29 @@
 
   /* ---------- القبلة ---------- */
   var qiblaHeading = null, qiblaBuzzed = false;
+  var qiblaSmooth = null, qiblaAccuracy = null, qiblaJitter = 0, qiblaAbsolute = false;
   function renderQibla() {
     var bearing = L.qiblaBearing(prayerCfg.lat, prayerCfg.lng);
     var dist = Math.round(L.distanceKm(prayerCfg.lat, prayerCfg.lng));
     var rotate = qiblaHeading === null ? bearing : bearing - qiblaHeading;
     $('qibla-needle').style.transform = 'rotate(' + rotate + 'deg)';
-    var aligned = qiblaHeading !== null && L.angleDiff(bearing, qiblaHeading) <= 3;
+    var diff = qiblaHeading === null ? null : L.angleDiff(bearing, qiblaHeading);
+    var aligned = diff !== null && diff <= 4;
+    $('qibla-dial').classList.toggle('aligned', aligned);
+    var weak = (qiblaAccuracy !== null && (qiblaAccuracy < 0 || qiblaAccuracy > 25)) || qiblaJitter > 6;
+    var turn = '';
+    if (diff !== null && !aligned) {
+      var signed = ((bearing - qiblaHeading + 540) % 360) - 180;
+      turn = '<br><span class="muted">اتجاهك دلوقتي <b>' + Math.round(qiblaHeading) + '°</b>، لف ' +
+        (signed > 0 ? 'يمين' : 'شمال') + ' <b>' + Math.round(diff) + '°</b></span>';
+    } else if (aligned) {
+      turn = '<br><b>انت واقف للقبلة دلوقتي (' + Math.round(qiblaHeading) + '°)</b>';
+    }
     $('qibla-info').innerHTML = 'القبلة من <b>' + esc(prayerCfg.city) + '</b> على اتجاه <b>' +
       Math.round(bearing) + '°</b> من الشمال، والمسافة لمكة <b>' + dist.toLocaleString('ar-EG-u-nu-latn') + ' كم</b>' +
-      (qiblaHeading === null ? '<br><span class="muted">البوصلة لسه ما اشتغلتش، السهم مرسوم على الاتجاه من الشمال</span>'
-        : aligned ? '<br><b>انت واقف للقبلة دلوقتي</b>' : '<br><span class="muted">لف لحد ما السهم يثبت لفوق</span>');
+      (qiblaHeading === null ? '<br><span class="muted">البوصلة لسه ما اشتغلتش، السهم مرسوم على الاتجاه من الشمال</span>' : turn) +
+      (weak && qiblaHeading !== null
+        ? '<br><span class="muted">الحساس ضعيف أو محتاج معايرة: حرّك التليفون على شكل 8 بعيد عن المعدن والمغناطيس</span>' : '');
     if (aligned && !qiblaBuzzed) { buzz('complete'); qiblaBuzzed = true; }
     if (!aligned) qiblaBuzzed = false;
   }
@@ -619,13 +632,23 @@
     }
     function onOrient(e) {
       var heading = null;
+      if (e.type === 'deviceorientationabsolute' || e.absolute) qiblaAbsolute = true;
+      else if (qiblaAbsolute) return; // المطلق أدق، نتجاهل النسبي بعده
       if (typeof e.webkitCompassHeading === 'number') heading = e.webkitCompassHeading;
       else if (e.alpha !== null && e.alpha !== undefined) heading = 360 - e.alpha;
-      if (heading !== null && currentView === 'prayer') {
-        qiblaHeading = heading;
-        renderQibla();
-    renderHijri();
+      if (typeof e.webkitCompassAccuracy === 'number') qiblaAccuracy = e.webkitCompassAccuracy;
+      if (heading === null || currentView !== 'prayer') return;
+      heading = ((heading % 360) + 360) % 360;
+      if (qiblaSmooth === null) {
+        qiblaSmooth = heading;
+      } else {
+        // تنعيم دائري: متوسط متحرك على أقصر قوس، وقياس الاهتزاز للحساس الضعيف
+        var delta = ((heading - qiblaSmooth + 540) % 360) - 180;
+        qiblaJitter = qiblaJitter * 0.9 + (Math.abs(delta) > 25 ? 1 : 0);
+        qiblaSmooth = ((qiblaSmooth + delta * 0.18) % 360 + 360) % 360;
       }
+      qiblaHeading = qiblaSmooth;
+      renderQibla();
     }
     if (typeof DeviceOrientationEvent !== 'undefined' &&
         typeof DeviceOrientationEvent.requestPermission === 'function') {
