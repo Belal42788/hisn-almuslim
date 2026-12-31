@@ -334,7 +334,7 @@
   function makeBackup(data, now) {
     return { app: 'hisni', version: 1, exportedAt: (now || new Date()).toISOString(), data: data || {} };
   }
-  var BACKUP_KEYS = ['settings','progress','doneSets','favorites','custom','tasbih','prayer','alarms','reminders','prayerLog'];
+  var BACKUP_KEYS = ['settings','progress','doneSets','favorites','custom','tasbih','prayer','alarms','reminders','prayerLog','prayerNotLog'];
   function parseBackup(obj) {
     if (!obj || obj.app !== 'hisni' || !obj.data || typeof obj.data !== 'object' || Array.isArray(obj.data)) return null;
     var out = {};

@@ -540,8 +540,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   z-index:39;display:flex;justify-content:center;pointer-events:none;
   padding:26px 0 8px;opacity:0;transition:opacity .25s;
   background:linear-gradient(180deg,transparent,var(--bg) 78%)}
-.scroll-hint span{background:var(--emerald);color:#fff;font-size:12.5px;font-weight:700;
-  border-radius:999px;padding:5px 16px;box-shadow:0 6px 16px rgba(11,92,72,.3)}
+.scroll-hint span{background:var(--emerald);color:#fff;font-size:14px;font-weight:800;
+  border-radius:999px;padding:8px 22px;box-shadow:0 8px 20px rgba(11,92,72,.4);animation:hint-bounce 1.6s ease-in-out infinite}
+@keyframes hint-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.scroll-hint span{animation:none}}
+html{scrollbar-width:thin;scrollbar-color:var(--teal) transparent}
 html[data-theme="dark"] .scroll-hint span{background:var(--teal);color:#06231c}
 .scroll-hint.show{opacity:1}
 .card-scroll-hint{display:none;text-align:center;color:var(--teal);font-size:13px;
@@ -705,7 +708,9 @@ html[data-theme="dark"] .track-btn.st-due .track-state{color:var(--gold)}
 html[data-theme="dark"] .track-btn.st-missed .track-check{color:var(--gold)}
 .track-btn.st-missed .track-state{color:#9a7b3f}
 html[data-theme="dark"] .track-btn.st-missed .track-state{color:var(--gold)}
-.track-btn.st-upcoming{opacity:.75}
+.track-btn.st-upcoming{opacity:.55;cursor:not-allowed;background:transparent}
+.track-btn.st-upcoming .track-check{border-style:dashed}
+.track-week-title{margin:14px 4px 0;font-size:13px;font-weight:700;color:var(--muted2)}
 .home-track-row .track-btn{min-height:66px;padding:7px 1px 6px;gap:2px}
 .home-track-row .track-check{width:25px;height:25px}
 .home-track-row .track-name{font-size:12.5px}
@@ -825,3 +830,8 @@ html[data-theme="dark"] .prayer-hero-tag{background:rgba(6,35,28,.55);color:#eaf
 #view-home .duo{margin-top:7px}
 .home-track{margin-top:6px}
 .all-chapters-strip{margin-top:6px}
+
+.track-btn.st-notprayed{background:#f7e8e4;border-color:#c98a7a;color:#8a4a3a}
+.track-btn.st-notprayed .track-check{background:#c0392b;border-color:#c0392b;color:#fff;font-weight:800}
+.track-btn.st-notprayed .track-state{color:#a93226;font-weight:800}
+html[data-theme="dark"] .track-btn.st-notprayed{background:#3a2420;color:#e8b4a6}

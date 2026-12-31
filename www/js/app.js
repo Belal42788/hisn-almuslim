@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.27.0';
+  var VERSION = '0.30.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -27,6 +27,7 @@
   }, load('prayer', {}));
   var alarms = load('alarms', []);
   var prayerLog = load('prayerLog', {});
+  var prayerNotLog = load('prayerNotLog', {}); // علّم صراحة «ما صليتش»
   var usage = load('usage', {}); // { tileKey: عدد مرات الفتح } لشارة «الأكثر قراءة»
   var askLater = load('askLater', {}); // { 'YYYY-MM-DD': [key] } قال «لسه» فما نسألش تاني النهاردة // { 'YYYY-MM-DD': ['fajr',...] } // [{id,name,time,repeat,days,date,target,on}]
   var reminders = Object.assign({
@@ -96,7 +97,7 @@
   function updateScrollHints() {
     var hint = $('scroll-hint');
     if (hint) {
-      var more = currentView !== 'reader' && document.documentElement.scrollHeight - window.innerHeight - window.scrollY > 24;
+      var more = document.documentElement.scrollHeight - window.innerHeight - window.scrollY > 24;
       hint.classList.toggle('show', more);
     }
     var card = $('dhikr-card'), ch = $('card-scroll-hint');
@@ -107,6 +108,8 @@
   }
   window.addEventListener('scroll', updateScrollHints, { passive: true });
   window.addEventListener('resize', updateScrollHints);
+  document.addEventListener('click', function () { setTimeout(updateScrollHints, 60); });
+  setInterval(updateScrollHints, 1500);
   var NAV = [
     { id: 'home', icon: 'home' }, { id: 'chapters', icon: 'book' },
     { id: 'prayer', icon: 'clock' }, { id: 'tasbih', icon: 'beads' },
@@ -710,23 +713,32 @@
   }
   var TRACK_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
   function togglePrayerTrack(k) {
+    var today0 = prayerLog[todayKey()] || [];
+    if (L.prayerTrackState(k, new Date(), timesFor(new Date()), today0) === 'upcoming') return;
     var day = todayKey();
     prayerLog[day] = prayerLog[day] || [];
-    var i = prayerLog[day].indexOf(k);
-    if (i === -1) { prayerLog[day].push(k); buzz('complete'); } else prayerLog[day].splice(i, 1);
-    save('prayerLog', prayerLog);
+    prayerNotLog[day] = prayerNotLog[day] || [];
+    var i = prayerLog[day].indexOf(k), j = prayerNotLog[day].indexOf(k);
+    // 3 حالات بالضغط: فاضي ← صليت ← ما صليتش ← فاضي
+    if (i === -1 && j === -1) { prayerLog[day].push(k); buzz('complete'); }
+    else if (i !== -1) { prayerLog[day].splice(i, 1); prayerNotLog[day].push(k); }
+    else prayerNotLog[day].splice(j, 1);
+    save('prayerLog', prayerLog); save('prayerNotLog', prayerNotLog);
     renderPrayerTrack();
     applyReminders(true); // إعادة جدولة: تنبيه «لسه ما صليتش» للصلاة المؤشرة يتلغي
   }
-  var TRACK_LABEL = { done: 'صليت', due: 'صليت؟', missed: 'فاتت', upcoming: 'لسه' };
+  var TRACK_LABEL = { done: 'صليت', due: 'صليت؟', missed: 'فاتت', upcoming: 'لسه', notprayed: 'ما صليتش' };
   function trackButtons(today) {
     var now = new Date(), times = timesFor(now);
     return TRACK_KEYS.map(function (k) {
-      var st = L.prayerTrackState(k, now, times, today);
+      var st = (prayerNotLog[todayKey()] || []).indexOf(k) !== -1 ? 'notprayed' : L.prayerTrackState(k, now, times, today);
       var on = st === 'done';
-      return '<button class="track-btn st-' + st + (on ? ' on' : '') + '" data-track="' + k +
-        '" aria-pressed="' + on + '" aria-label="' + PRAYER_NAMES[k] + ' ' + TRACK_LABEL[st] + '">' +
-        '<span class="track-check">' + (on ? ICONS.check : st === 'missed' ? '!' : '') + '</span>' +
+      var locked = st === 'upcoming';
+      return '<button class="track-btn st-' + st + (on ? ' on' : '') + '" data-track="' + k + '"' +
+        (locked ? ' disabled aria-disabled="true"' : '') +
+        ' aria-pressed="' + on + '" aria-label="' + PRAYER_NAMES[k] + ' ' + TRACK_LABEL[st] +
+        (locked ? '، وقتها لسه ما جاش' : '') + '">' +
+        '<span class="track-check">' + (on ? ICONS.check : st === 'notprayed' ? '✕' : st === 'missed' ? '!' : '') + '</span>' +
         '<span class="track-name">' + PRAYER_NAMES[k] + '</span>' +
         '<span class="track-state">' + TRACK_LABEL[st] + '</span></button>';
     }).join('');
@@ -735,15 +747,17 @@
   function renderAsk(today) {
     var now = new Date(), times = timesFor(now);
     var due = TRACK_KEYS.find(function (k) {
-      return L.prayerTrackState(k, now, times, today) === 'due' &&
+      return (prayerNotLog[todayKey()] || []).indexOf(k) === -1 && L.prayerTrackState(k, now, times, today) === 'due' &&
         (askLater[todayKey()] || []).indexOf(k) === -1;
     });
     var missed = TRACK_KEYS.filter(function (k) {
-      return L.prayerTrackState(k, now, times, today) === 'missed';
+      return (prayerNotLog[todayKey()] || []).indexOf(k) === -1 && L.prayerTrackState(k, now, times, today) === 'missed';
     });
     var html = '';
     if (today.length === 5) {
-      html = '<p class="ask-done">تقبّل الله منك، أكملت صلوات اليوم الخمس</p>';
+      var ps = L.prayerStreak(prayerLog, new Date());
+      html = '<p class="ask-done">مبروك، صليت النهاردة كل الصلوات، تقبّل الله منك' +
+        (ps > 1 ? '، وسلسلتك ' + ps + ' أيام كاملة، كمّل كده' : '') + '</p>';
     } else if (due) {
       html = '<p class="ask-q">صليت ' + PRAYER_NAMES[due] + ' النهاردة؟</p>' +
         '<div class="ask-btns"><button class="ask-yes" data-ask-yes="' + due + '">صليت، الحمد لله</button>' +
@@ -793,6 +807,15 @@
         new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'narrow' }).format(d) + '</span><b>' + n + '/5</b></div>';
     }
     $('prayer-track-week').innerHTML = week;
+    var wk = $('prayer-week-note');
+    if (wk) {
+      function sumDays(from, to) { var t = 0; for (var j = from; j <= to; j++) { var dd = new Date(); dd.setDate(dd.getDate() - j); t += (prayerLog[L.dayKey(dd)] || []).length; } return t; }
+      var thisW = sumDays(0, 6), lastW = sumDays(7, 13);
+      wk.textContent = thisW === 35 ? 'الأسبوع ده صليت الحمد لله كل الصلوات، تقبّل الله منك' :
+        'الأسبوع ده صليت ' + thisW + ' من 35 صلاة' +
+        (lastW > 0 ? (thisW > lastW ? '، أحسن من الأسبوع اللي فات (' + lastW + ')، كمّل كده' :
+          thisW === lastW ? '، زي الأسبوع اللي فات بالضبط' : '، الأسبوع اللي فات كان ' + lastW + '، تقدر ترجع أحسن') : '');
+    }
   }
   function monthlyRows() {
     var now = new Date(), y = now.getFullYear(), m = now.getMonth();
@@ -1389,7 +1412,7 @@ renderReminders();
     $('backup-export').addEventListener('click', function () {
       var data = { settings: settings, progress: progress, doneSets: doneSets, favorites: favorites,
         custom: customAdhkar, tasbih: tasbih, prayer: prayerCfg, alarms: alarms,
-        reminders: reminders, prayerLog: prayerLog };
+        reminders: reminders, prayerLog: prayerLog, prayerNotLog: prayerNotLog };
       var blob = new window.Blob([JSON.stringify(L.makeBackup(data), null, 2)], { type: 'application/json' });
       var a = document.createElement('a');
       a.href = window.URL.createObjectURL(blob);
@@ -1406,7 +1429,7 @@ renderReminders();
         var data = null;
         try { data = L.parseBackup(JSON.parse(reader2.result)); } catch { data = null; }
         if (!data) { toast('الملف ده مش نسخة احتياطية من حِصْني'); return; }
-        ['settings','progress','doneSets','favorites','custom','tasbih','prayer','alarms','reminders','prayerLog']
+        ['settings','progress','doneSets','favorites','custom','tasbih','prayer','alarms','reminders','prayerLog','prayerNotLog']
           .forEach(function (k) { if (data[k] !== undefined) save(k, data[k]); });
         toast('اترجعت النسخة، بنعيد تحميل التطبيق');
         setTimeout(function () { window.location.reload(); }, 900);
