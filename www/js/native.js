@@ -121,7 +121,20 @@
     }
   }
 
+  /* شريط الإشعارات: أيقونات غامقة على العاجي في الفاتح (كانت بيضاء
+     على فاتح فمش باينة)، وفاتحة على الزمردي الغامق في الليلي */
+  function setStatusBar(dark) {
+    var sb = plugin('StatusBar');
+    if (!sb) return;
+    try {
+      sb.setStyle({ style: dark ? 'DARK' : 'LIGHT' });
+      sb.setBackgroundColor({ color: dark ? '#0c2b23' : '#f7f1e3' });
+      if (sb.setOverlaysWebView) sb.setOverlaysWebView({ overlay: false });
+    } catch { /* تجاهل */ }
+  }
+
   window.HisnNative = {
+    setStatusBar: setStatusBar,
     isNative: isNative,
     vibrate: vibrate,
     shareText: shareText,

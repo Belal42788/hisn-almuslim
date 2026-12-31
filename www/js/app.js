@@ -2,7 +2,7 @@
   'use strict';
   var L = window.HisnLogic;
   var SETS = window.HISN_DATA.sets;
-  var VERSION = '0.22.0';
+  var VERSION = '0.23.0';
 
   /* ---------- تخزين محلي ---------- */
   function load(key, fallback) {
@@ -88,6 +88,22 @@
 
   /* ---------- التنقل ---------- */
   var currentView = 'home';
+  /* مؤشر سكرول: تدرج وسهم فوق التنقل لما فيه باقي تحت،
+     وتنبيه جوه بطاقة الذكر لما النص أطول من البطاقة */
+  function updateScrollHints() {
+    var hint = $('scroll-hint');
+    if (hint) {
+      var more = currentView !== 'reader' && document.documentElement.scrollHeight - window.innerHeight - window.scrollY > 24;
+      hint.classList.toggle('show', more);
+    }
+    var card = $('dhikr-card'), ch = $('card-scroll-hint');
+    if (card && ch && currentView === 'reader') {
+      var cmore = card.scrollHeight - card.clientHeight - card.scrollTop > 12;
+      ch.classList.toggle('show', cmore);
+    }
+  }
+  window.addEventListener('scroll', updateScrollHints, { passive: true });
+  window.addEventListener('resize', updateScrollHints);
   var NAV = [
     { id: 'home', icon: 'home' }, { id: 'chapters', icon: 'book' },
     { id: 'prayer', icon: 'clock' }, { id: 'tasbih', icon: 'beads' },
@@ -115,6 +131,7 @@
     if (id === 'favorites') renderFavorites();
     if (id === 'tasbih') renderTasbih();
     if (id === 'prayer') renderPrayer();
+    window.requestAnimationFrame(updateScrollHints);
   }
 
   /* ---------- الرئيسية ---------- */
@@ -237,7 +254,7 @@
     $('hadith-text').textContent = displayText(h.item.arabic);
     $('hadith-when').textContent = WHEN[h.set.key] || 'من أبواب الكتاب';
     $('hadith-chapter').textContent = 'باب: ' + h.set.title_ar;
-    $('hadith-source').textContent = h.item.source_ar || '';
+    $('hadith-source').textContent = sourceText(h.item.source_ar);
     $('hadith-card').onclick = function () { openReader(h.set.key, h.index); };
     $('hadith-copy').onclick = function (e) { e.stopPropagation(); copyWithFeedback(e.currentTarget, dhikrShareText(h.set.title_ar, h.item)); };
     $('hadith-share').onclick = function (e) { e.stopPropagation(); shareDhikr(h.set.title_ar, h.item); };
@@ -325,8 +342,16 @@
       });
     });
   }
+  /* الأقواس العادية بتتقلب بصريًا في RTL عند حدود السطر (بلال لاحظها
+     مفتوحة بالعكس)، فبنعرضها بأقواس مزخرفة ﴿ ﴾ وأقواس الآيات {} زي ما هي
+     مع عزل اتجاهي. النص الأصلي في البيانات والنسخ ما بيتغيرش. */
   function displayText(text) {
-    return settings.diacritics ? text : L.stripDiacritics(text);
+    var t = settings.diacritics ? text : L.stripDiacritics(text);
+    return t.replace(/\(/g, '﴿').replace(/\)/g, '﴾');
+  }
+  /* أرقام المصدر (11/ 113) بتتعكس في RTL، نعزلها باتجاهها */
+  function sourceText(text) {
+    return (text || '').replace(/([0-9]+\s*\/\s*[0-9]+)/g, '\u2066$1\u2069');
   }
 
   /* ---------- البحث ---------- */
@@ -395,13 +420,19 @@
     var len = item.arabic.length;
     var fit = len > 420 ? 23 : len > 260 ? 26 : len > 130 ? 29 : settings.fontSize;
     $('dhikr-text').style.fontSize = Math.min(settings.fontSize, fit) + 'px';
-    $('dhikr-source').textContent = item.source_ar || '';
+    $('dhikr-source').textContent = sourceText(item.source_ar);
     $('dhikr-source').style.display = item.source_ar ? '' : 'none';
     renderExplain(item);
     $('dhikr-repeat').textContent = item.repeat === 1 ? 'مرة واحدة' : 'يُكرر ' + arNum(item.repeat) + ' مرات';
     $('counter-pill').style.setProperty('--p', Math.round(state.count / item.repeat * 100) + '%');
-    $('counter-num').textContent = arNum(state.count);
-    $('counter-of').textContent = item.repeat === 1 ? 'مرة واحدة' : 'من ' + arNum(item.repeat) + ' مرات';
+    var once = item.repeat === 1;
+    $('counter-pill').classList.toggle('once', once);
+    $('counter-num').textContent = once ? '✓' : arNum(state.count);
+    $('counter-of').textContent = once ? 'تم، اللي بعده' : 'من ' + arNum(item.repeat) + ' مرات';
+    $('tap-hint').textContent = once
+      ? 'اقرأ الذكر مرة واحدة، وبعدين المس «تم» أو البطاقة عشان تنتقل للي بعده'
+      : 'المس البطاقة أو العداد للعدّ، وينتقل للذكر التالي وحده عند الإتمام';
+    window.requestAnimationFrame(updateScrollHints);
     $('btn-prev').disabled = state.index === 0;
     $('btn-next').disabled = state.index >= set.items.length - 1;
   }
@@ -435,15 +466,8 @@
     var refSet = item.refSet || (reader.set.key.indexOf('__') === 0 ? null : reader.set.key);
     var refIndex = typeof item.refIndex === 'number' ? item.refIndex : reader.state.index;
     var fav = refSet && isFavorite(refSet, refIndex);
-    $('reader-actions').innerHTML =
-      (refSet ? '<button class="icon-btn fav-btn' + (fav ? ' active' : '') + '" id="act-fav" aria-label="المفضلة">' + (fav ? ICONS.starFill : ICONS.star) + '</button>' : '') +
-      '<button class="icon-btn" id="act-copy" aria-label="نسخ">' + ICONS.copy + '</button>' +
-      '<button class="icon-btn" id="act-share" aria-label="مشاركة">' + ICONS.share + '</button>';
-    if (refSet) $('act-fav').addEventListener('click', function () { toggleFavorite(refSet, refIndex); renderReader(); });
-    $('act-copy').addEventListener('click', function (e) {
-      copyWithFeedback(e.currentTarget, dhikrShareText(reader.set.title_ar, item));
-    });
-    $('act-share').addEventListener('click', function () { shareDhikr(reader.set.title_ar, item); });
+    /* أزرار النسخ/المشاركة/المفضلة تحت البطاقة بس، من غير تكرار فوق */
+    $('reader-actions').innerHTML = '';
     $('tool-copy').innerHTML = ICONS.copy + '<span>نسخ الذكر</span>';
     $('tool-share').innerHTML = ICONS.share + '<span>مشاركة</span>';
     $('tool-fav').innerHTML = (fav ? ICONS.starFill : ICONS.star) + '<span>' + (fav ? 'في المفضلة' : 'المفضلة') + '</span>';
@@ -572,7 +596,8 @@
     $('prayer-countdown').textContent = countdownText(n.at);
     $('prayer-list').innerHTML = Object.keys(PRAYER_NAMES).map(function (k) {
       return '<div class="prayer-row' + (k === n.key && !n.tomorrow ? ' next' : '') + '">' +
-        '<span class="p-name">' + PRAYER_NAMES[k] + '</span>' +
+        '<span class="p-name">' + PRAYER_NAMES[k] +
+        (k === n.key && !n.tomorrow ? ' <span class="p-next-badge">القادمة</span>' : '') + '</span>' +
         '<span class="p-time">' + L.formatTime(times[k]) + '</span></div>';
     }).join('');
     var curCountry = COUNTRIES.find(function (co) { return co.name === prayerCfg.country; }) ||
@@ -1101,6 +1126,7 @@
   /* ---------- الإعدادات ---------- */
   function applySettings() {
     document.documentElement.dataset.theme = settings.dark ? 'dark' : 'light';
+    if (window.HisnNative && window.HisnNative.setStatusBar) window.HisnNative.setStatusBar(settings.dark);
     document.documentElement.style.setProperty('--dhikr-size', settings.fontSize + 'px');
     $('btn-theme').innerHTML = settings.dark ? ICONS.sun : ICONS.moon;
     $('set-dark').classList.toggle('on', settings.dark);
@@ -1153,6 +1179,7 @@
 
     $('btn-back').addEventListener('click', function () { showView('home'); });
     $('dhikr-card').addEventListener('click', tapDhikr);
+    $('dhikr-card').addEventListener('scroll', updateScrollHints, { passive: true });
     $('counter-pill').addEventListener('click', tapDhikr);
     $('btn-prev').addEventListener('click', function () {
       if (reader && reader.state.index > 0) {
