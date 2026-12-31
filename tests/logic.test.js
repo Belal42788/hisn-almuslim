@@ -171,12 +171,20 @@ test('الهجري وأيام الصيام', () => {
 
 /* شرح الأذكار v0.9 (بيانات فقط، الربط بالواجهة مع التصميم الجديد) */
 const explain = require('../www/js/explain.js');
-test('شرح الأبواب الأساسية كامل ومقابل لترتيب البيانات', () => {
+test('الشرح مقابل لترتيب البيانات والأبواب الأساسية كاملة', () => {
   for (const key of ['morning', 'evening', 'sleep', 'waking', 'after_prayer']) {
-    const set = data.sets.find(s => s.key === key);
-    assert.equal(explain.EXPLAIN[key].length, set.items.length, key);
-    set.items.forEach((_, i) => assert.ok(explain.getExplanation(key, i).length > 40, key + ' ' + i));
+    assert.ok(explain.EXPLAIN[key], key);
   }
-  assert.deepEqual(explain.coverage(data.sets), { explained: 73, total: 302 });
-  assert.equal(explain.getExplanation('ch-002', 0), null);
+  let explained = 0;
+  for (const [key, arr] of Object.entries(explain.EXPLAIN)) {
+    const set = data.sets.find(s => s.key === key);
+    assert.ok(set, 'باب غير موجود: ' + key);
+    assert.equal(arr.length, set.items.length, key);
+    arr.forEach((text, i) => {
+      assert.ok(text && text.length > 40, key + ' ' + i);
+      explained++;
+    });
+  }
+  assert.deepEqual(explain.coverage(data.sets), { explained, total: 302 });
+  assert.ok(explained >= 73);
 });
